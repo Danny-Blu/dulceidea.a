@@ -18,7 +18,7 @@ export const MenuSection = ({ sectionRef, selectedCategory, onCategoryChange, on
         const matchesSearch = searchQuery === '' ||
             item.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
             item.description.toLowerCase().includes(searchQuery.toLowerCase()) ||
-            item.flavorsAvailable.some((f) => f.toLowerCase().includes(searchQuery.toLowerCase()));
+            item.flavorsAvailable.some((flavor) => flavor.name.toLowerCase().includes(searchQuery.toLowerCase()));
         return matchesCategory && matchesSearch;
     });
     return (<section ref={sectionRef} id="menu" className="py-20 lg:py-28 bg-[#FFF8F2] relative border-t border-[#F7D5D9]/40">
@@ -61,7 +61,7 @@ export const MenuSection = ({ sectionRef, selectedCategory, onCategoryChange, on
           {/* Quick Search */}
           <div className="relative w-full md:w-72">
             <Search className="w-4 h-4 text-[#8A645A] absolute left-3.5 top-1/2 -translate-y-1/2"/>
-            <input type="text" id="menu-search-input" value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)} placeholder="Buscar por sabor, estilo..." className="w-full pl-10 pr-4 py-2.5 rounded-full text-xs sm:text-sm bg-white border border-[#F2E6DA] focus:outline-none focus:ring-2 focus:ring-[#C44E72]/40 text-[#432818] placeholder-[#8A645A]/70"/>
+            <input type="text" id="menu-search-input" aria-label="Buscar productos por sabor o estilo" value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)} placeholder="Buscar por sabor, estilo..." className="w-full pl-10 pr-4 py-2.5 rounded-full text-xs sm:text-sm bg-white border border-[#F2E6DA] focus:outline-none focus:ring-2 focus:ring-[#C44E72]/40 text-[#432818] placeholder-[#8A645A]/70"/>
           </div>
 
         </div>
@@ -119,8 +119,8 @@ export const MenuSection = ({ sectionRef, selectedCategory, onCategoryChange, on
                       Sabores recomendados:
                     </p>
                     <div className="flex flex-wrap gap-1.5">
-                      {product.flavorsAvailable.map((flavor) => (<span key={flavor} className="bg-[#FFF8F2] text-[#C44E72] text-[11px] font-semibold px-2.5 py-1 rounded-full border border-[#F2E6DA]">
-                          {flavor}
+                      {product.flavorsAvailable.map((flavor) => (<span key={flavor.id} className="bg-[#FFF8F2] text-[#C44E72] text-[11px] font-semibold px-2.5 py-1 rounded-full border border-[#F2E6DA]">
+                          {flavor.name}
                         </span>))}
                     </div>
                   </div>

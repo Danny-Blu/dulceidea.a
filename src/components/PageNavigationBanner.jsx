@@ -33,7 +33,7 @@ export const PageNavigationBanner = ({ currentPage, onNavigate, }) => {
             id: 'cotizar-disponibilidad',
             number: 5,
             title: 'Cotizar & Disponibilidad',
-            subtitle: 'Semáforo de cupos en vivo y cotizador guiado para WhatsApp',
+            subtitle: 'Consulta de disponibilidad y cotizador guiado para WhatsApp',
             icon: <CalendarClock className="w-4 h-4 text-[#C44E72]"/>,
         },
     ];

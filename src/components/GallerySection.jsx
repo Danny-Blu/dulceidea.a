@@ -1,10 +1,24 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { GALLERY_ITEMS } from '../data/mockData';
 import { Sparkles, Eye, X } from 'lucide-react';
 import { SparkleDoodle } from './Doodles';
 export const GallerySection = ({ onUseReferenceForQuote }) => {
     const [activeCategory, setActiveCategory] = useState('todos');
     const [selectedPhoto, setSelectedPhoto] = useState(null);
+    const closeButtonRef = useRef(null);
+    const openerRef = useRef(null);
+    useEffect(() => {
+        if (!selectedPhoto) return undefined;
+        closeButtonRef.current?.focus();
+        const handleKeyDown = (event) => {
+            if (event.key === 'Escape') setSelectedPhoto(null);
+        };
+        window.addEventListener('keydown', handleKeyDown);
+        return () => {
+            window.removeEventListener('keydown', handleKeyDown);
+            openerRef.current?.focus();
+        };
+    }, [selectedPhoto]);
     const categories = [
         { id: 'todos', label: 'Todos' },
         { id: 'vintage', label: 'Vintage' },
@@ -47,7 +61,7 @@ export const GallerySection = ({ onUseReferenceForQuote }) => {
         <div className="flex items-center justify-center flex-wrap gap-2 mb-12">
           {categories.map((cat) => {
             const isActive = activeCategory === cat.id;
-            return (<button key={cat.id} type="button" id={`gallery-filter-${cat.id}`} onClick={() => setActiveCategory(cat.id)} className={`px-4 py-2 rounded-full text-xs sm:text-sm font-bold transition-all duration-300 ${isActive
+            return (<button key={cat.id} type="button" id={`gallery-filter-${cat.id}`} aria-pressed={isActive} onClick={() => setActiveCategory(cat.id)} className={`px-4 py-2 rounded-full text-xs sm:text-sm font-bold transition-all duration-300 ${isActive
                     ? 'bg-[#C44E72] text-white shadow-md transform -translate-y-0.5'
                     : 'bg-white hover:bg-[#FBE8EC] text-[#432818]/80 border border-[#F7D5D9]/60'}`}>
                 {cat.label}
@@ -57,8 +71,11 @@ export const GallerySection = ({ onUseReferenceForQuote }) => {
 
         {/* Masonry-Style Pinterest Grid */}
         <div className="columns-1 sm:columns-2 lg:columns-3 xl:columns-4 gap-6 space-y-6">
-          {filteredItems.map((item, index) => (<div key={item.id} onClick={() => setSelectedPhoto(item)} className="break-inside-avoid relative rounded-3xl overflow-hidden cursor-pointer group shadow-sm hover:shadow-xl transition-all duration-500 bg-white border border-[#F7D5D9]/60">
-              <img src={item.image} alt={item.title} className={`w-full object-cover transform group-hover:scale-105 transition-transform duration-700 ${index % 3 === 0 ? 'aspect-4/5' : index % 2 === 0 ? 'aspect-square' : 'aspect-3/4'}`} loading="lazy"/>
+          {filteredItems.map((item, index) => (<button key={item.id} type="button" onClick={(event) => {
+              openerRef.current = event.currentTarget;
+              setSelectedPhoto(item);
+          }} aria-label={`Ver detalle: ${item.title}`} className={`break-inside-avoid relative rounded-3xl overflow-hidden cursor-pointer group shadow-sm hover:shadow-xl transition-all duration-500 bg-white border border-[#F7D5D9]/60 w-full p-0 text-left ${index % 3 === 0 ? 'aspect-4/5' : index % 2 === 0 ? 'aspect-square' : 'aspect-3/4'}`}>
+              <img src={item.image} alt="" className="absolute inset-0 w-full h-full object-cover transform group-hover:scale-105 transition-transform duration-700" loading="lazy"/>
 
               {/* Hover Dark Overlay with Details */}
               <div className="absolute inset-0 bg-gradient-to-t from-[#432818]/85 via-[#432818]/30 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex flex-col justify-end p-5 text-white">
@@ -76,21 +93,21 @@ export const GallerySection = ({ onUseReferenceForQuote }) => {
                   </div>
                 </div>
               </div>
-            </div>))}
+            </button>))}
         </div>
 
         {/* Lightbox / Modal for Detailed View */}
-        {selectedPhoto && (<div className="fixed inset-0 z-50 bg-[#432818]/80 backdrop-blur-sm flex items-center justify-center p-4 sm:p-6 animate-fadeIn">
-            <div className="bg-white rounded-3xl max-w-3xl w-full overflow-hidden shadow-2xl border border-[#F7D5D9] relative flex flex-col md:flex-row">
+        {selectedPhoto && (<div className="fixed inset-0 z-50 bg-[#432818]/80 backdrop-blur-sm flex items-center justify-center p-4 sm:p-6 animate-fadeIn" onClick={() => setSelectedPhoto(null)}>
+            <div role="dialog" aria-modal="true" aria-labelledby="gallery-modal-title" onClick={(event) => event.stopPropagation()} style={{ maxHeight: 'calc(100vh - 2rem)' }} className="bg-white rounded-3xl max-w-3xl w-full overflow-y-auto shadow-2xl border border-[#F7D5D9] relative flex flex-col md:flex-row">
               
               {/* Close Button */}
-              <button type="button" onClick={() => setSelectedPhoto(null)} className="absolute top-4 right-4 z-10 w-9 h-9 rounded-full bg-white/90 hover:bg-[#FBE8EC] text-[#432818] flex items-center justify-center shadow-md transition-colors" aria-label="Cerrar modal">
+              <button ref={closeButtonRef} type="button" onClick={() => setSelectedPhoto(null)} className="absolute top-4 right-4 z-10 w-9 h-9 rounded-full bg-white/90 hover:bg-[#FBE8EC] text-[#432818] flex items-center justify-center shadow-md transition-colors" aria-label="Cerrar modal">
                 <X className="w-5 h-5"/>
               </button>
 
               {/* Photo on Left */}
               <div className="md:w-1/2 aspect-square md:aspect-auto bg-[#FBE8EC]">
-                <img src={selectedPhoto.image} alt={selectedPhoto.title} className="w-full h-full object-cover"/>
+                <img src={selectedPhoto.image} alt={selectedPhoto.title} className="w-full h-full object-cover" loading="eager"/>
               </div>
 
               {/* Content Details on Right */}
@@ -105,7 +122,7 @@ export const GallerySection = ({ onUseReferenceForQuote }) => {
                     </span>
                   </div>
 
-                  <h3 className="font-fraunces text-2xl font-bold text-[#432818] mb-3">
+                  <h3 id="gallery-modal-title" className="font-fraunces text-2xl font-bold text-[#432818] mb-3">
                     {selectedPhoto.title}
                   </h3>
 

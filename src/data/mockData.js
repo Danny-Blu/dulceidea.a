@@ -77,7 +77,11 @@ export const PRODUCTS_MENU_DATA = [
         leadTime: '5 días',
         badge: 'MÁS PEDIDO',
         image: 'https://images.unsplash.com/photo-1578985545062-69928b1d9587?auto=format&fit=crop&w=800&q=80',
-        flavorsAvailable: ['Vainilla francesa', 'Red Velvet', 'Chocolate amargo'],
+        flavorsAvailable: [
+            { id: 'vainilla', name: 'Vainilla francesa' },
+            { id: 'redvelvet', name: 'Red Velvet' },
+            { id: 'chocolate', name: 'Chocolate amargo' }
+        ],
         sizes: ['Mediana (15 porciones)', 'Grande (25 porciones)', '2 Pisos (35 porciones)'],
         ingredientsHighlight: 'Mantequilla pura de rancho, frambuesas frescas y extracto natural de vainilla.'
     },
@@ -91,7 +95,11 @@ export const PRODUCTS_MENU_DATA = [
         leadTime: '3 días',
         badge: 'MÁS PEDIDO',
         image: 'https://images.unsplash.com/photo-1588195538326-c5b1e9f80a1b?auto=format&fit=crop&w=800&q=80',
-        flavorsAvailable: ['Chocolate belga', 'Vainilla suave', 'Limón amapola'],
+        flavorsAvailable: [
+            { id: 'chocolate', name: 'Chocolate belga' },
+            { id: 'vainilla', name: 'Vainilla suave' },
+            { id: 'limon', name: 'Limón amapola' }
+        ],
         sizes: ['Individual (10 cm)', 'Doble altura (12 cm)'],
         ingredientsHighlight: 'Bizcocho húmedo, buttercream suave no empalagoso y dedicatoria con manga pastelera.'
     },
@@ -105,7 +113,11 @@ export const PRODUCTS_MENU_DATA = [
         leadTime: '6 días',
         badge: 'EDICIÓN ESPECIAL',
         image: 'https://images.unsplash.com/photo-1565958011703-44f9829ba187?auto=format&fit=crop&w=800&q=80',
-        flavorsAvailable: ['Limón con semillas de amapola', 'Naranja especiada', 'Vainilla'],
+        flavorsAvailable: [
+            { id: 'limon', name: 'Limón con semillas de amapola' },
+            { id: 'naranja', name: 'Naranja especiada' },
+            { id: 'vainilla', name: 'Vainilla' }
+        ],
         sizes: ['1 Piso (20 porciones)', '2 Pisos (35 porciones)'],
         ingredientsHighlight: 'Flores comestibles de huerto orgánico, frutas de estación y ganache blanco ligero.'
     },
@@ -119,7 +131,11 @@ export const PRODUCTS_MENU_DATA = [
         leadTime: '3 días',
         badge: 'PERSONALIZABLE',
         image: 'https://images.unsplash.com/photo-1576618148400-f54bed99fcfd?auto=format&fit=crop&w=800&q=80',
-        flavorsAvailable: ['Red Velvet', 'Vainilla con crema', 'Chocolate con dulce de leche'],
+        flavorsAvailable: [
+            { id: 'redvelvet', name: 'Red Velvet' },
+            { id: 'vainilla', name: 'Vainilla con crema' },
+            { id: 'chocolate', name: 'Chocolate con dulce de leche' }
+        ],
         sizes: ['Caja 6 unidades', 'Caja 12 unidades'],
         ingredientsHighlight: 'Cacao holandés, queso crema philadelphia y colorantes naturales.'
     },
@@ -133,7 +149,11 @@ export const PRODUCTS_MENU_DATA = [
         leadTime: '5 días',
         badge: 'NUEVO',
         image: 'https://images.unsplash.com/photo-1558961363-fa8fdf82db35?auto=format&fit=crop&w=800&q=80',
-        flavorsAvailable: ['Vainilla de Madagascar', 'Canela y nuez moscada', 'Limón y almendras'],
+        flavorsAvailable: [
+            { id: 'vainilla', name: 'Vainilla de Madagascar' },
+            { id: 'canela-nuez-moscada', name: 'Canela y nuez moscada' },
+            { id: 'limon', name: 'Limón y almendras' }
+        ],
         sizes: ['Set de 12 unid.', 'Set de 24 unid.'],
         ingredientsHighlight: 'Mantequilla pura sin sal, glaseado royal elástico y polvos perlados aprobados.'
     },
@@ -147,7 +167,11 @@ export const PRODUCTS_MENU_DATA = [
         leadTime: '4 días',
         badge: 'MÁS PEDIDO',
         image: 'https://images.unsplash.com/photo-1509440159596-0249088772ff?auto=format&fit=crop&w=800&q=80',
-        flavorsAvailable: ['Mix del chef', 'Chocolate lover', 'Frutal vainilla'],
+        flavorsAvailable: [
+            { id: 'mix-del-chef', name: 'Mix del chef' },
+            { id: 'chocolate-lover', name: 'Chocolate lover' },
+            { id: 'frutal-vainilla', name: 'Frutal vainilla' }
+        ],
         sizes: ['Box Estándar', 'Box Premium con flores'],
         ingredientsHighlight: 'Presentación con cinta de raso frambuesa, tarjeta caligrafiada y cerillos artesanales.'
     },
@@ -161,7 +185,10 @@ export const PRODUCTS_MENU_DATA = [
         leadTime: '5 días',
         badge: 'MÁS PEDIDO',
         image: 'https://images.unsplash.com/photo-1578985545062-69928b1d9587?auto=format&fit=crop&w=800&q=80',
-        flavorsAvailable: ['Chocolate intenso', 'Marmoleado con manjar'],
+        flavorsAvailable: [
+            { id: 'chocolate', name: 'Chocolate intenso' },
+            { id: 'marmoleado', name: 'Marmoleado con manjar' }
+        ],
         sizes: ['Mediana (18 porciones)', 'Grande (30 porciones)'],
         ingredientsHighlight: 'Chocolate belga semiamargo, crema de leche fresca y avellanas tostadas a mano.'
     },
@@ -175,7 +202,10 @@ export const PRODUCTS_MENU_DATA = [
         leadTime: '3 días',
         badge: 'NUEVO',
         image: 'https://images.unsplash.com/photo-1488477181946-6428a0291777?auto=format&fit=crop&w=800&q=80',
-        flavorsAvailable: ['Frutos rojos', 'Lemon pie con merengue suizo'],
+        flavorsAvailable: [
+            { id: 'frutos-rojos', name: 'Frutos rojos' },
+            { id: 'lemon-pie-merengue-suizo', name: 'Lemon pie con merengue suizo' }
+        ],
         sizes: ['Caja 4 unidades', 'Caja 8 unidades'],
         ingredientsHighlight: 'Fresas frescas de temporada, crema pastelera cocida a fuego lento.'
     },
@@ -189,7 +219,10 @@ export const PRODUCTS_MENU_DATA = [
         leadTime: '3 días',
         badge: 'PERSONALIZABLE',
         image: 'https://images.unsplash.com/photo-1621303837174-89787a7d4729?auto=format&fit=crop&w=800&q=80',
-        flavorsAvailable: ['Vainilla dulce', 'Red Velvet tradicional'],
+        flavorsAvailable: [
+            { id: 'vainilla', name: 'Vainilla dulce' },
+            { id: 'redvelvet', name: 'Red Velvet tradicional' }
+        ],
         sizes: ['Bento Estándar (10 cm)'],
         ingredientsHighlight: 'Packaging térmico bagazo de caña biodegradable con tenedor de madera.'
     },
@@ -203,7 +236,11 @@ export const PRODUCTS_MENU_DATA = [
         leadTime: '7 días',
         badge: 'EDICIÓN ESPECIAL',
         image: 'https://images.unsplash.com/photo-1542826438-bd32f43d626f?auto=format&fit=crop&w=800&q=80',
-        flavorsAvailable: ['Vainilla rellena de manjar', 'Marmoleado', 'Chocolate suave'],
+        flavorsAvailable: [
+            { id: 'vainilla', name: 'Vainilla rellena de manjar' },
+            { id: 'marmoleado', name: 'Marmoleado' },
+            { id: 'chocolate', name: 'Chocolate suave' }
+        ],
         sizes: ['1 Piso alto (25 porciones)', '2 Pisos (40 porciones)'],
         ingredientsHighlight: 'Modelado 100% comestible sin alambres internos peligrosos.'
     }
@@ -300,6 +337,7 @@ export const RECOMMENDED_COMBOS = [
     {
         name: 'La Consentida de Frambuesa',
         badge: 'Favorita de la casa',
+        baseId: 'vainilla',
         base: 'Vainilla Francesa Clásica',
         filling: 'Frambuesa Confitada + Cream Cheese',
         coating: 'Buttercream suizo de vainilla',
@@ -309,6 +347,7 @@ export const RECOMMENDED_COMBOS = [
     {
         name: 'Choco-Dulce Marmoleado',
         badge: 'Más vendida',
+        baseId: 'marmoleado',
         base: 'Bizcocho Marmoleado',
         filling: 'Dulce de Leche Casero + Ganache Choco',
         coating: 'Buttercream sedoso de chocolate con leche',
@@ -318,6 +357,7 @@ export const RECOMMENDED_COMBOS = [
     {
         name: 'Red Velvet Romance',
         badge: 'Edición especial',
+        baseId: 'redvelvet',
         base: 'Red Velvet Terciopelo',
         filling: 'Cream Cheese Batido + Frutos Rojos',
         coating: 'Buttercream blanco marfil liso',
@@ -644,79 +684,115 @@ export const FAQ_DATA = [
         answer: 'En caso de fuerza mayor puedes reprogramar la fecha de tu pedido con al menos 4 días de anticipación (sujeto a disponibilidad de la nueva fecha). Debido a la reserva exclusiva de fecha y compra de insumos frescos, el 50% de anticipo no es reembolsable en caso de cancelación total.'
     }
 ];
-// Días cerrados/llenos en la agenda de Septiembre 2026
-export const BUSY_DAYS_SEPTEMBER_2026 = [1, 2, 6, 7, 12, 13, 19, 20, 26];
-// Días con últimos cupos
-export const FEW_DAYS_SEPTEMBER_2026 = [3, 11, 18, 25];
-export const CALENDAR_DAYS_SEPTEMBER_2026 = Array.from({ length: 30 }, (_, idx) => {
-    const day = idx + 1;
-    const dayStr = day < 10 ? `0${day}` : `${day}`;
-    const dateStr = `2026-09-${dayStr}`;
-    if (BUSY_DAYS_SEPTEMBER_2026.includes(day)) {
-        return {
-            day,
-            dateStr,
-            status: 'busy',
-            label: 'Lleno',
-            badgeText: 'Sin cupos'
-        };
-    }
-    if (FEW_DAYS_SEPTEMBER_2026.includes(day)) {
-        return {
-            day,
-            dateStr,
-            status: 'few',
-            label: 'Últimos cupos',
-            badgeText: 'Últimos 2 cupos'
-        };
-    }
-    return {
-        day,
-        dateStr,
-        status: 'available',
-        label: 'Disponible',
-        badgeText: 'Cupos disponibles'
-    };
-});
-/**
- * Validador de disponibilidad de fechas para el cotizador
- */
-export function checkDateAvailability(dateStr) {
+// Los cupos son una simulación local; no representan disponibilidad real del taller.
+const DEMO_BUSY_DAYS = [1, 2, 6, 7, 12, 13, 19, 20, 26];
+const DEMO_FEW_DAYS = [3, 11, 18, 25];
+
+const getSeptemberDemoAvailability = (day, reservedSpots = {}) => {
+    const dateStr = `2026-09-${String(day).padStart(2, '0')}`;
+    const baseSpots = DEMO_BUSY_DAYS.includes(day)
+        ? 0
+        : DEMO_FEW_DAYS.includes(day)
+            ? day % 2 === 0 ? 2 : 3
+            : 8;
+    const spotsRemaining = Math.max(0, baseSpots - (reservedSpots[dateStr] || 0));
+    const status = spotsRemaining === 0 ? 'busy' : spotsRemaining <= 3 ? 'few' : 'available';
+    return { status, spotsRemaining };
+};
+
+const getSeededAvailability = (dateStr, reservedSpots = {}) => {
+    const [year, month, day] = dateStr.split('-').map(Number);
+    const seed = day * 37 + month * 19 + year * 13;
+    const bucket = seed % 100;
+    if (bucket < 10) return { status: 'unconfirmed', spotsRemaining: null };
+
+    const baseSpots = bucket < 28
+        ? 0
+        : bucket < 55
+            ? 2 + ((seed >>> 8) % 2)
+            : 4 + ((seed >>> 8) % 5);
+    const spotsRemaining = Math.max(0, baseSpots - (reservedSpots[dateStr] || 0));
+    const status = spotsRemaining === 0 ? 'busy' : spotsRemaining <= 3 ? 'few' : 'available';
+    return { status, spotsRemaining };
+};
+
+const getAvailabilityMessage = (status, spotsRemaining) => {
+    if (status === 'busy') return 'Esta fecha aparece sin cupos en la agenda demostrativa.';
+    if (status === 'few') return `Quedan ${spotsRemaining} ${spotsRemaining === 1 ? 'cupo' : 'cupos'} en la agenda demostrativa; disponibilidad sujeta a confirmación.`;
+    if (status === 'available') return `Quedan ${spotsRemaining} cupos en la agenda demostrativa; disponibilidad sujeta a confirmación.`;
+    return 'La disponibilidad de esta fecha debe confirmarse con el taller.';
+};
+
+export function checkDateAvailability(dateStr, today = new Date(), reservedSpots = {}) {
     if (!dateStr) {
-        return { isAvailable: false, status: 'busy', message: 'Por favor selecciona una fecha para tu evento.' };
+        return { isAvailable: false, status: 'unselected', message: 'Por favor selecciona una fecha para tu evento.' };
     }
-    // Parsear fecha
-    const parts = dateStr.split('-');
-    if (parts.length === 3) {
-        const year = parseInt(parts[0], 10);
-        const month = parseInt(parts[1], 10);
-        const day = parseInt(parts[2], 10);
-        // Si es septiembre 2026, validar contra el semáforo
-        if (year === 2026 && month === 9) {
-            if (BUSY_DAYS_SEPTEMBER_2026.includes(day)) {
-                return {
-                    isAvailable: false,
-                    status: 'busy',
-                    message: `🚫 El día ${day} de septiembre ya está LLENO (taller a capacidad completa). Por favor elige otra fecha con disponibilidad.`
-                };
-            }
-            if (FEW_DAYS_SEPTEMBER_2026.includes(day)) {
-                return {
-                    isAvailable: true,
-                    status: 'few',
-                    message: `⚠️ El día ${day} de septiembre tiene ÚLTIMOS 2 CUPOS disponibles. ¡Te sugerimos apartar pronto!`
-                };
-            }
-            return {
-                isAvailable: true,
-                status: 'available',
-                message: `✅ ¡Excelente! El día ${day} de septiembre tenemos cupos disponibles para hornear tu pedido.`
-            };
-        }
+
+    const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(dateStr);
+    if (!match) {
+        return { isAvailable: false, status: 'invalid', message: 'La fecha seleccionada no es válida.' };
     }
-    return {
-        isAvailable: true,
-        status: 'available',
-        message: 'Fecha sujeta a confirmación rápida por WhatsApp con el taller.'
-    };
+
+    const year = Number(match[1]);
+    const month = Number(match[2]);
+    const day = Number(match[3]);
+    const date = new Date(year, month - 1, day);
+    if (date.getFullYear() !== year || date.getMonth() !== month - 1 || date.getDate() !== day) {
+        return { isAvailable: false, status: 'invalid', message: 'La fecha seleccionada no es válida.' };
+    }
+
+    const todayStart = new Date(today.getFullYear(), today.getMonth(), today.getDate());
+    if (date < todayStart) {
+        return { isAvailable: false, status: 'past', message: 'No puedes seleccionar una fecha pasada.' };
+    }
+
+    if (year === 2026 && month === 9) {
+        const { status, spotsRemaining } = getSeptemberDemoAvailability(day, reservedSpots);
+        return {
+            isAvailable: status !== 'busy',
+            status,
+            spotsRemaining,
+            message: getAvailabilityMessage(status, spotsRemaining)
+        };
+    }
+
+    if (year > 2026 || (year === 2026 && month >= 10)) {
+        const { status, spotsRemaining } = getSeededAvailability(dateStr, reservedSpots);
+        return {
+            isAvailable: status !== 'busy',
+            status,
+            spotsRemaining,
+            message: getAvailabilityMessage(status, spotsRemaining)
+        };
+    }
+
+    return { isAvailable: true, status: 'unconfirmed', spotsRemaining: null, message: getAvailabilityMessage('unconfirmed') };
+}
+
+export function getCalendarDays(year, monthIndex, today = new Date(), reservedSpots = {}) {
+    const daysInMonth = new Date(year, monthIndex + 1, 0).getDate();
+    return Array.from({ length: daysInMonth }, (_, index) => {
+        const day = index + 1;
+        const dateStr = `${year}-${String(monthIndex + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+        const availability = checkDateAvailability(dateStr, today, reservedSpots);
+        const isPast = availability.status === 'past';
+        const demoAvailability = year === 2026 && monthIndex === 8
+            ? getSeptemberDemoAvailability(day)
+            : year > 2026 || (year === 2026 && monthIndex >= 9)
+                ? getSeededAvailability(dateStr)
+                : null;
+        const visibleAvailability = isPast && demoAvailability ? demoAvailability : availability;
+        const status = visibleAvailability.status;
+        const badgeText = isPast
+            ? `${getAvailabilityMessage(status, visibleAvailability.spotsRemaining)}; fecha pasada`
+            : getAvailabilityMessage(status, visibleAvailability.spotsRemaining);
+        return {
+            day,
+            dateStr,
+            status,
+            isPast,
+            spotsRemaining: visibleAvailability.spotsRemaining,
+            badgeText
+        };
+    });
 }

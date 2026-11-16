@@ -90,7 +90,7 @@ export const FlavorsSection = ({ onPreselectFlavors }) => {
                   </p>
                 </div>
 
-                <a href="#cotizador" onClick={() => handleApplyCombo(combo.base, combo.filling)} className="inline-flex items-center justify-center gap-2 text-xs font-bold text-[#C44E72] hover:text-[#AB3A5D] bg-[#FBE8EC] hover:bg-[#F7D5D9] py-2.5 rounded-full transition-colors">
+                <a href="#cotizador" onClick={() => handleApplyCombo(combo.baseId, combo.filling)} className="inline-flex items-center justify-center gap-2 text-xs font-bold text-[#C44E72] hover:text-[#AB3A5D] bg-[#FBE8EC] hover:bg-[#F7D5D9] py-2.5 rounded-full transition-colors">
                   <span>Elegir esta combinación</span>
                   <ArrowRight className="w-3.5 h-3.5"/>
                 </a>
@@ -224,7 +224,7 @@ export const FlavorsSection = ({ onPreselectFlavors }) => {
                   </p>
                 </div>
 
-                <a href="#cotizador" onClick={() => handleApplyCombo(selectedBase.name, selectedFilling.name)} className="w-full inline-flex justify-center items-center gap-2 bg-[#C44E72] hover:bg-[#AB3A5D] text-white py-3.5 px-4 rounded-full font-bold text-xs shadow-md hover:shadow-lg transition-all">
+                <a href="#cotizador" onClick={() => handleApplyCombo(selectedBase.id, selectedFilling.name)} className="w-full inline-flex justify-center items-center gap-2 bg-[#C44E72] hover:bg-[#AB3A5D] text-white py-3.5 px-4 rounded-full font-bold text-xs shadow-md hover:shadow-lg transition-all">
                   <Sparkles className="w-4 h-4 text-[#F5C49D]"/>
                   <span>Quiero esta combinación en mi torta</span>
                 </a>

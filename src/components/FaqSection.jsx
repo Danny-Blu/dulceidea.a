@@ -8,19 +8,15 @@ export const FaqSection = ({ sectionRef }) => {
     const toggleItem = (id) => {
         setOpenId(openId === id ? '' : id);
     };
-    const filteredFaqs = FAQ_DATA.filter((item) => {
-        if (activeFilter === 'todos')
-            return true;
-        if (activeFilter === 'pedidos' && (item.category === 'pedidos' || item.category === 'cambios'))
-            return true;
-        if (activeFilter === 'pagos' && item.category === 'pagos')
-            return true;
-        if (activeFilter === 'sabores' && (item.category === 'sabores' || item.category === 'cuidados'))
-            return true;
-        if (activeFilter === 'envios' && item.category === 'envios')
-            return true;
-        return true;
-    });
+    const filterCategories = {
+        pedidos: ['pedidos', 'cambios'],
+        pagos: ['pagos'],
+        sabores: ['sabores', 'cuidados'],
+        envios: ['envios'],
+    };
+    const filteredFaqs = activeFilter === 'todos'
+        ? FAQ_DATA
+        : FAQ_DATA.filter((item) => filterCategories[activeFilter]?.includes(item.category));
     return (<section ref={sectionRef} id="faq" className="py-20 lg:py-28 bg-[#FFF8F2] relative border-t border-[#F7D5D9]/40">
       <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
         
@@ -51,7 +47,7 @@ export const FaqSection = ({ sectionRef }) => {
             { id: 'pagos', label: 'Pagos & Señas' },
             { id: 'sabores', label: 'Sabores & Cuidados' },
             { id: 'envios', label: 'Envíos y Retiro' },
-        ].map((f) => (<button key={f.id} type="button" onClick={() => setActiveFilter(f.id)} className={`px-4 py-2 rounded-full text-xs font-bold transition-all ${activeFilter === f.id
+        ].map((f) => (<button key={f.id} type="button" aria-pressed={activeFilter === f.id} onClick={() => setActiveFilter(f.id)} className={`px-4 py-2 rounded-full text-xs font-bold transition-all ${activeFilter === f.id
                 ? 'bg-[#C44E72] text-white shadow-xs'
                 : 'bg-white text-[#432818]/80 border border-[#F7D5D9] hover:bg-[#FBE8EC]'}`}>
               {f.label}
@@ -63,7 +59,7 @@ export const FaqSection = ({ sectionRef }) => {
           {filteredFaqs.map((faq) => {
             const isOpen = openId === faq.id;
             return (<div key={faq.id} className="bg-white rounded-2xl border border-[#F7D5D9] shadow-xs overflow-hidden transition-all">
-                <button type="button" onClick={() => toggleItem(faq.id)} className="w-full px-6 py-4 sm:py-5 text-left flex items-center justify-between gap-4 focus:outline-none" aria-expanded={isOpen}>
+                <button type="button" onClick={() => toggleItem(faq.id)} className="w-full px-6 py-4 sm:py-5 text-left flex items-center justify-between gap-4 focus:outline-none" aria-expanded={isOpen} aria-controls={`answer-${faq.id}`}>
                   <span className="font-fraunces text-base sm:text-lg font-bold text-[#432818]">
                     {faq.question}
                   </span>
@@ -72,7 +68,7 @@ export const FaqSection = ({ sectionRef }) => {
                   </div>
                 </button>
 
-                {isOpen && (<div className="px-6 pb-5 pt-1 text-xs sm:text-sm text-[#432818]/85 leading-relaxed border-t border-[#F2E6DA]/50 animate-fadeIn">
+                {isOpen && (<div id={`answer-${faq.id}`} className="px-6 pb-5 pt-1 text-xs sm:text-sm text-[#432818]/85 leading-relaxed border-t border-[#F2E6DA]/50 animate-fadeIn">
                     <p>{faq.answer}</p>
                   </div>)}
               </div>);

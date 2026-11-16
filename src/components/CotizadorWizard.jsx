@@ -2,41 +2,70 @@ import { useState } from 'react';
 import confetti from 'canvas-confetti';
 import { Sparkles, Calendar, ArrowRight, ArrowLeft, CheckCircle2, MessageCircle, Copy, Check, XCircle } from 'lucide-react';
 import { CherryDoodle, SparkleDoodle } from './Doodles';
-import { checkDateAvailability, CALENDAR_DAYS_SEPTEMBER_2026 } from '../data/mockData';
-export const CotizadorWizard = ({ sectionRef, initialProduct = 'Torta Personalizada', initialBase = 'Vainilla Francesa Clásica', initialFilling = 'Frambuesa Confitada Natural', initialReference = '', initialDate = '2026-09-04', }) => {
+import { CATEGORIES_DATA, FLAVOR_BASES, FLAVOR_FILLINGS, PRODUCTS_MENU_DATA, checkDateAvailability, getCalendarDays } from '../data/mockData';
+const productOptionDetails = {
+    tortas: { name: 'Torta Personalizada', desc: 'Decorada en buttercream', icon: '🎂' },
+    minicakes: { name: 'Mini Cake / Bento', desc: '1 a 3 porciones con packaging', icon: '🧁' },
+    cupcakes: { name: 'Cupcakes de Autor', desc: 'Caja x 6 o 12 decorados', icon: '🧁' },
+    cookies: { name: 'Cookies Decoradas', desc: 'Galletas glaseadas a mano', icon: '🍪' },
+    boxes: { name: 'Box Dulce Regalo', desc: 'Mini cake + macarons + detalles', icon: '🎁' },
+    postres: { name: 'Postres / Tartaletas', desc: 'Mesa dulce individual', icon: '🥧' },
+};
+const productOptions = CATEGORIES_DATA.map(({ id }) => ({ id, ...productOptionDetails[id] }));
+const getInitialOptionId = (options, value) => options.find((option) => option.id === value || option.name === value)?.id ?? options[0]?.id ?? '';
+const normalizeLabel = (label) => label.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+const getCustomFillingId = (label) => `custom-${normalizeLabel(label).replace(/[^a-z0-9]+/g, '-')}`;
+
+export const CotizadorWizard = ({ sectionRef, initialProduct = 'tortas', initialProductId = '', initialBase = 'Vainilla Francesa Clásica', initialFilling = 'Frambuesa Confitada Natural', initialReference = '', initialDate = '', visibleMonth, reservedSpots = {}, reservationError = '', onQuoteSubmit, onVisibleMonthChange, onDateChange }) => {
+    const initialCatalogProduct = PRODUCTS_MENU_DATA.find((product) => product.id === initialProductId);
+    const initialCategory = initialCatalogProduct?.category ?? initialProduct;
+    const initialFlavorOptions = initialCatalogProduct?.flavorsAvailable ?? FLAVOR_BASES;
+    const initialFillingOption = FLAVOR_FILLINGS.find((filling) => normalizeLabel(filling.name) === normalizeLabel(initialFilling));
+    const customFillingId = initialFillingOption ? '' : getCustomFillingId(initialFilling);
+    const [fallbackMonth] = useState(() => {
+        const now = new Date();
+        return new Date(now.getFullYear(), now.getMonth(), 1);
+    });
+    const [today] = useState(() => new Date());
+    const month = visibleMonth || fallbackMonth;
+    const calendarDays = getCalendarDays(month.getFullYear(), month.getMonth(), today, reservedSpots);
+    const monthLabel = new Intl.DateTimeFormat('es-ES', { month: 'long', year: 'numeric' }).format(month);
     const [step, setStep] = useState(1);
     const [copied, setCopied] = useState(false);
     const [orderSent, setOrderSent] = useState(false);
     // Form State
-    const [productType, setProductType] = useState(initialProduct);
+    const [productType, setProductType] = useState(initialCategory);
+    const [selectedProductId, setSelectedProductId] = useState(initialCatalogProduct?.id ?? '');
     const [occasion, setOccasion] = useState('Cumpleaños');
     const [servings, setServings] = useState('15 a 20 porciones');
-    const [flavorBase, setFlavorBase] = useState(initialBase);
-    const [flavorFilling, setFlavorFilling] = useState(initialFilling);
+    const [flavorBase, setFlavorBase] = useState(getInitialOptionId(initialFlavorOptions, initialBase));
+    const [flavorFilling, setFlavorFilling] = useState(initialFillingOption?.id ?? customFillingId);
     const [styleTheme, setStyleTheme] = useState('Vintage con volados (Lambeth)');
-    const [colorPalette, setColorPalette] = useState('Rosa chantilly & crema vainilla');
-    const [eventDate, setEventDate] = useState(initialDate || '');
+    const [colorPalette, setColorPalette] = useState('Rosa Chantilly & Crema Vainilla');
     const [cakeMessage, setCakeMessage] = useState('');
     const [clientName, setClientName] = useState('');
     const [clientPhone, setClientPhone] = useState('');
     const [extraNotes, setExtraNotes] = useState(initialReference ? `Inspiración: ${initialReference}` : '');
-    // Sincronizar fecha si el usuario seleccionó un día en el Semáforo de Disponibilidad
-    
+    const eventDate = initialDate || '';
     // Chequeo de disponibilidad de la fecha elegida
-    const dateCheck = checkDateAvailability(eventDate);
+    const dateCheck = checkDateAvailability(eventDate, today, reservedSpots);
+    const selectedProduct = PRODUCTS_MENU_DATA.find((product) => product.id === selectedProductId);
+    const selectedCategory = CATEGORIES_DATA.find((category) => category.id === productType);
+    const selectedProductName = selectedProduct?.name ?? selectedCategory?.title ?? productType;
+    const flavorOptions = selectedProduct
+        ? selectedProduct.flavorsAvailable.map((flavor) => {
+            const canonicalFlavor = FLAVOR_BASES.find((base) => base.id === flavor.id);
+            return canonicalFlavor ? { ...flavor, name: canonicalFlavor.name } : flavor;
+        })
+        : FLAVOR_BASES;
+    const flavorBaseName = FLAVOR_BASES.find((flavor) => flavor.id === flavorBase)?.name ?? flavorOptions.find((flavor) => flavor.id === flavorBase)?.name ?? '';
+    const flavorFillingName = FLAVOR_FILLINGS.find((filling) => filling.id === flavorFilling)?.name ?? (flavorFilling === customFillingId ? initialFilling : '');
+    const changeMonth = (amount) => onVisibleMonthChange?.(new Date(month.getFullYear(), month.getMonth() + amount, 1));
+    const minDate = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`;
     // Estimated Price Calculation
     const calculateEstimate = () => {
-        let basePrice = 180;
-        if (productType.includes('Bento') || productType.includes('Mini Cake'))
-            basePrice = 70;
-        else if (productType.includes('Cupcakes'))
-            basePrice = 90;
-        else if (productType.includes('Cookies'))
-            basePrice = 95;
-        else if (productType.includes('Box'))
-            basePrice = 160;
-        else if (productType.includes('Postre'))
-            basePrice = 85;
+        const basePrices = { tortas: 180, minicakes: 70, cupcakes: 90, cookies: 95, boxes: 160, postres: 85 };
+        const basePrice = basePrices[productType] ?? 180;
         let multiplier = 1;
         if (servings.includes('25 a 35'))
             multiplier = 1.4;
@@ -55,10 +84,9 @@ export const CotizadorWizard = ({ sectionRef, initialProduct = 'Torta Personaliz
         e.preventDefault();
         if (!eventDate)
             return;
-        const validation = checkDateAvailability(eventDate);
-        if (!validation.isAvailable) {
-            return; // Bloquea estrictamente si la fecha está llena
-        }
+        const validation = checkDateAvailability(eventDate, today, reservedSpots);
+        if (!validation.isAvailable) return;
+        if (onQuoteSubmit && !onQuoteSubmit(eventDate)) return;
         confetti({
             particleCount: 80,
             spread: 70,
@@ -70,11 +98,11 @@ export const CotizadorWizard = ({ sectionRef, initialProduct = 'Torta Personaliz
     const generateWhatsAppMessage = () => {
         return encodeURIComponent(`¡Hola Sofi de Dulce Idea! 🌸🧁\n\n` +
             `Me gustaría solicitar la cotización formal de un pedido para mi celebración:\n\n` +
-            `🍰 *Producto:* ${productType}\n` +
+            `🍰 *Producto:* ${selectedProductName}\n` +
             `🎉 *Ocasión:* ${occasion}\n` +
             `👥 *Porciones:* ${servings}\n` +
-            `🌾 *Bizcocho:* ${flavorBase}\n` +
-            `🍓 *Relleno:* ${flavorFilling}\n` +
+            `🌾 *Bizcocho:* ${flavorBaseName}\n` +
+            `🍓 *Relleno:* ${flavorFillingName}\n` +
             `🎨 *Estilo:* ${styleTheme}\n` +
             `🎀 *Paleta:* ${colorPalette}\n` +
             `📅 *Fecha requerida:* ${eventDate || 'A coordinar'}\n` +
@@ -91,14 +119,6 @@ export const CotizadorWizard = ({ sectionRef, initialProduct = 'Torta Personaliz
         setCopied(true);
         setTimeout(() => setCopied(false), 3000);
     };
-    const productOptions = [
-        { name: 'Torta Personalizada', desc: 'Decorada en buttercream', icon: '🎂' },
-        { name: 'Mini Cake / Bento', desc: '1 a 3 porciones con packaging', icon: '🧁' },
-        { name: 'Cupcakes de Autor', desc: 'Caja x 6 o 12 decorados', icon: '🧁' },
-        { name: 'Cookies Decoradas', desc: 'Galletas glaseadas a mano', icon: '🍪' },
-        { name: 'Box Dulce Regalo', desc: 'Mini cake + macarons + detalles', icon: '🎁' },
-        { name: 'Postres / Tartaletas', desc: 'Mesa dulce individual', icon: '🥧' },
-    ];
     const occasionOptions = [
         'Cumpleaños',
         'Aniversario / Pareja',
@@ -203,7 +223,11 @@ export const CotizadorWizard = ({ sectionRef, initialProduct = 'Torta Personaliz
                     </div>
 
                     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
-                      {productOptions.map((opt) => (<button key={opt.name} type="button" onClick={() => setProductType(opt.name)} className={`p-4 rounded-2xl border text-left transition-all ${productType === opt.name
+                      {productOptions.map((opt) => (<button key={opt.id} type="button" aria-pressed={productType === opt.id} onClick={() => {
+                          setProductType(opt.id);
+                          setSelectedProductId('');
+                          if (!FLAVOR_BASES.some((flavor) => flavor.id === flavorBase)) setFlavorBase(FLAVOR_BASES[0].id);
+                      }} className={`p-4 rounded-2xl border text-left transition-all ${productType === opt.id
                         ? 'bg-[#FBE8EC] border-[#C44E72] shadow-sm'
                         : 'bg-[#FFF8F2] hover:bg-white border-[#F2E6DA]'}`}>
                           <div className="text-2xl mb-1">{opt.icon}</div>
@@ -219,7 +243,7 @@ export const CotizadorWizard = ({ sectionRef, initialProduct = 'Torta Personaliz
                         ¿Qué ocasión estás celebrando?
                       </label>
                       <div className="flex flex-wrap gap-2">
-                        {occasionOptions.map((occ) => (<button key={occ} type="button" onClick={() => setOccasion(occ)} className={`px-3.5 py-2 rounded-full text-xs font-semibold transition-all ${occasion === occ
+                        {occasionOptions.map((occ) => (<button key={occ} type="button" aria-pressed={occasion === occ} onClick={() => setOccasion(occ)} className={`px-3.5 py-2 rounded-full text-xs font-semibold transition-all ${occasion === occ
                         ? 'bg-[#C44E72] text-white shadow-xs'
                         : 'bg-[#FFF8F2] text-[#432818] border border-[#F2E6DA] hover:bg-[#FBE8EC]'}`}>
                             {occ}
@@ -251,7 +275,7 @@ export const CotizadorWizard = ({ sectionRef, initialProduct = 'Torta Personaliz
                         Cantidad de porciones deseadas:
                       </label>
                       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-                        {servingOptions.map((srv) => (<button key={srv.value} type="button" onClick={() => setServings(srv.value)} className={`p-3.5 rounded-2xl border text-left transition-all ${servings === srv.value
+                        {servingOptions.map((srv) => (<button key={srv.value} type="button" aria-pressed={servings === srv.value} onClick={() => setServings(srv.value)} className={`p-3.5 rounded-2xl border text-left transition-all ${servings === srv.value
                         ? 'bg-[#FBE8EC] border-[#C44E72] font-bold text-[#C44E72]'
                         : 'bg-[#FFF8F2] hover:bg-white border-[#F2E6DA] text-[#432818]'}`}>
                             <p className="text-xs font-bold">{srv.label}</p>
@@ -261,31 +285,21 @@ export const CotizadorWizard = ({ sectionRef, initialProduct = 'Torta Personaliz
 
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
                       <div>
-                        <label className="block font-fraunces text-sm font-bold text-[#432818] mb-2">
+                        <label htmlFor="quote-flavor-base" className="block font-fraunces text-sm font-bold text-[#432818] mb-2">
                           Sabor de Bizcocho:
                         </label>
-                        <select value={flavorBase} onChange={(e) => setFlavorBase(e.target.value)} className="w-full bg-[#FFF8F2] border border-[#F7D5D9] rounded-2xl p-3 text-xs sm:text-sm text-[#432818] focus:outline-none focus:ring-2 focus:ring-[#C44E72]/40">
-                          <option>Vainilla Francesa Clásica</option>
-                          <option>Chocolate Belga Húmedo</option>
-                          <option>Red Velvet Terciopelo</option>
-                          <option>Limón & Semillas de Amapola</option>
-                          <option>Naranja Glaseada Especiada</option>
-                          <option>Marmoleado Vainilla & Choco</option>
+                        <select id="quote-flavor-base" value={flavorBase} onChange={(e) => setFlavorBase(e.target.value)} className="w-full bg-[#FFF8F2] border border-[#F7D5D9] rounded-2xl p-3 text-xs sm:text-sm text-[#432818] focus:outline-none focus:ring-2 focus:ring-[#C44E72]/40">
+                          {flavorOptions.map((flavor) => <option key={flavor.id} value={flavor.id}>{flavor.name}</option>)}
                         </select>
                       </div>
 
                       <div>
-                        <label className="block font-fraunces text-sm font-bold text-[#432818] mb-2">
+                        <label htmlFor="quote-flavor-filling" className="block font-fraunces text-sm font-bold text-[#432818] mb-2">
                           Relleno Principal:
                         </label>
-                        <select value={flavorFilling} onChange={(e) => setFlavorFilling(e.target.value)} className="w-full bg-[#FFF8F2] border border-[#F7D5D9] rounded-2xl p-3 text-xs sm:text-sm text-[#432818] focus:outline-none focus:ring-2 focus:ring-[#C44E72]/40">
-                          <option>Frambuesa Confitada Natural</option>
-                          <option>Cajeta Suave / Dulce de Leche Artesanal</option>
-                          <option>Ganache de Chocolate Amargo</option>
-                          <option>Cream Cheese Suave & Sedoso</option>
-                          <option>Crema Cookies & Cream Oreo</option>
-                          <option>Fresas Maceradas con Vainilla</option>
-                          <option>Crema Pastelera de Vainilla Real</option>
+                        <select id="quote-flavor-filling" value={flavorFilling} onChange={(e) => setFlavorFilling(e.target.value)} className="w-full bg-[#FFF8F2] border border-[#F7D5D9] rounded-2xl p-3 text-xs sm:text-sm text-[#432818] focus:outline-none focus:ring-2 focus:ring-[#C44E72]/40">
+                          {customFillingId && <option value={customFillingId}>{initialFilling}</option>}
+                          {FLAVOR_FILLINGS.map((filling) => <option key={filling.id} value={filling.id}>{filling.name}</option>)}
                         </select>
                       </div>
                     </div>
@@ -319,7 +333,7 @@ export const CotizadorWizard = ({ sectionRef, initialProduct = 'Torta Personaliz
                         Estilo decorativo:
                       </label>
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                        {styleOptions.map((st) => (<button key={st} type="button" onClick={() => setStyleTheme(st)} className={`p-3.5 rounded-2xl border text-left transition-all ${styleTheme === st
+                        {styleOptions.map((st) => (<button key={st} type="button" aria-pressed={styleTheme === st} onClick={() => setStyleTheme(st)} className={`p-3.5 rounded-2xl border text-left transition-all ${styleTheme === st
                         ? 'bg-[#FBE8EC] border-[#C44E72] font-bold text-[#C44E72]'
                         : 'bg-[#FFF8F2] hover:bg-white border-[#F2E6DA] text-[#432818]'}`}>
                             <p className="text-xs">{st}</p>
@@ -332,7 +346,7 @@ export const CotizadorWizard = ({ sectionRef, initialProduct = 'Torta Personaliz
                         Paleta cromática deseada:
                       </label>
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                        {paletteOptions.map((pal) => (<button key={pal} type="button" onClick={() => setColorPalette(pal)} className={`p-3.5 rounded-2xl border text-left transition-all ${colorPalette === pal
+                        {paletteOptions.map((pal) => (<button key={pal} type="button" aria-pressed={colorPalette === pal} onClick={() => setColorPalette(pal)} className={`p-3.5 rounded-2xl border text-left transition-all ${colorPalette === pal
                         ? 'bg-[#FBE8EC] border-[#C44E72] font-bold text-[#C44E72]'
                         : 'bg-[#FFF8F2] hover:bg-white border-[#F2E6DA] text-[#432818]'}`}>
                             <p className="text-xs">{pal}</p>
@@ -360,58 +374,74 @@ export const CotizadorWizard = ({ sectionRef, initialProduct = 'Torta Personaliz
                         Paso 4: Fecha y Datos de Contacto
                       </h3>
                       <p className="text-xs sm:text-sm text-[#8A645A]">
-                        Verificamos en tiempo real la disponibilidad de la agenda del taller antes de enviar.
+                        La disponibilidad de la agenda del taller debe confirmarse antes de enviar.
                       </p>
                     </div>
 
-                    {/* Quick Date Selector for Septiembre 2026 */}
+                    {/* Quick Date Selector */}
                     <div className="bg-[#FFF8F2] p-4.5 rounded-3xl border border-[#F2E6DA]">
                       <div className="flex items-center justify-between mb-3">
                         <div className="flex items-center gap-2">
                           <Calendar className="w-4 h-4 text-[#C44E72]"/>
                           <span className="text-xs font-bold text-[#432818]">
-                            Selección Rápida • Agenda Septiembre 2026:
+                            Selección rápida • <span style={{ textTransform: 'capitalize' }}>{monthLabel}</span>
                           </span>
                         </div>
                         <span className="text-[11px] text-[#8A645A] hidden sm:inline">
-                          * Los días en rojo "Lleno" no se pueden seleccionar
+                          Fechas pasadas y días llenos no seleccionables
                         </span>
                       </div>
 
-                      {/* Mini day chips */}
+                      <div className="flex items-center justify-between mb-3">
+                        <button type="button" onClick={() => changeMonth(-1)} aria-label="Mes anterior" className="p-1.5 rounded-full border border-[#F2E6DA] hover:bg-[#FBE8EC]">
+                          <ArrowLeft className="w-4 h-4"/>
+                        </button>
+                        <span style={{ textTransform: 'capitalize' }} className="text-[11px] font-semibold text-[#8A645A]">{monthLabel}</span>
+                        <button type="button" onClick={() => changeMonth(1)} aria-label="Mes siguiente" className="p-1.5 rounded-full border border-[#F2E6DA] hover:bg-[#FBE8EC]">
+                          <ArrowRight className="w-4 h-4"/>
+                        </button>
+                      </div>
+
                       <div className="grid grid-cols-6 sm:grid-cols-10 gap-1.5 max-h-36 overflow-y-auto pr-1">
-                        {CALENDAR_DAYS_SEPTEMBER_2026.map((slot) => {
-                    const isBusy = slot.status === 'busy';
-                    const dayStr = slot.day < 10 ? `0${slot.day}` : `${slot.day}`;
-                    const formattedDate = `2026-09-${dayStr}`;
-                    const isSelected = eventDate === formattedDate;
-                    return (<button key={slot.day} type="button" disabled={isBusy} aria-disabled={isBusy} title={isBusy ? `Día ${slot.day}: LLENO (sin cupos disponibles)` : `Día ${slot.day}: ${slot.badgeText}`} onClick={() => {
-                            if (!isBusy) {
-                                setEventDate(formattedDate);
+                        {calendarDays.map((slot) => {
+                    const isDisabled = slot.isPast || slot.status === 'busy';
+                    const isSelected = eventDate === slot.dateStr;
+                    const statusClass = slot.status === 'busy'
+                        ? 'bg-rose-50 text-rose-300 border-rose-200 cursor-not-allowed opacity-50'
+                        : slot.status === 'past'
+                            ? 'bg-[#FFF8F2] text-[#8A645A] border-[#F2E6DA] cursor-not-allowed opacity-50'
+                        : isSelected
+                            ? 'bg-[#C44E72] text-white border-[#C44E72] shadow-sm scale-105'
+                            : slot.status === 'few'
+                                ? 'bg-amber-50 text-amber-800 border-amber-200 hover:bg-amber-100 cursor-pointer'
+                                : slot.status === 'available'
+                                    ? 'bg-emerald-50 text-emerald-800 border-emerald-200 hover:bg-emerald-100 cursor-pointer'
+                                    : 'bg-[#FFF8F2] text-[#8A645A] border-[#F2E6DA] hover:bg-[#FBE8EC] cursor-pointer';
+                    const pastClass = slot.isPast && slot.status !== 'busy' ? 'opacity-50' : '';
+                    return (<button key={slot.dateStr} type="button" disabled={isDisabled} aria-pressed={isSelected} title={slot.badgeText} style={slot.isPast ? { cursor: 'not-allowed' } : undefined} onClick={() => {
+                            if (!isDisabled) {
+                                onDateChange?.(slot.dateStr);
                             }
-                        }} className={`p-2 rounded-xl text-center border text-[11px] font-bold transition-all ${isBusy
-                            ? 'bg-rose-50 text-rose-300 border-rose-200 cursor-not-allowed opacity-50 line-through'
-                            : isSelected
-                                ? 'bg-[#C44E72] text-white border-[#C44E72] shadow-sm scale-105'
-                                : slot.status === 'few'
-                                    ? 'bg-amber-50 text-amber-800 border-amber-200 hover:bg-amber-100 cursor-pointer'
-                                    : 'bg-emerald-50 text-emerald-800 border-emerald-200 hover:bg-emerald-100 cursor-pointer'}`}>
+                        }} className={`p-2 rounded-xl text-center border text-[11px] font-bold transition-all ${statusClass} ${pastClass}`}>
                               <div>{slot.day}</div>
                               <div className="text-[8px] font-normal leading-tight">
-                                {isBusy ? 'Lleno' : slot.status === 'few' ? '2 cupos' : 'Libre'}
+                                {slot.isPast ? 'Pasado' : slot.status === 'busy' ? 'Lleno' : slot.status === 'few' ? `${slot.spotsRemaining} cupos` : slot.status === 'unconfirmed' ? 'A confirmar' : `${slot.spotsRemaining} cupos*`}
                               </div>
                             </button>);
                 })}
                       </div>
+                      <p className="text-[10px] text-[#8A645A] mt-2">* Cupos demostrativos. Al generar una cotización con cupos asignados se descuenta uno solo en este navegador; “A confirmar” no descuenta y debe validarse con el taller.</p>
                     </div>
 
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                       {/* Date input with active validation */}
                       <div>
-                        <label className="block text-xs font-bold text-[#432818] mb-1.5">
+                        <label htmlFor="quote-event-date" className="block text-xs font-bold text-[#432818] mb-1.5">
                           Fecha del evento / entrega: *
                         </label>
-                        <input type="date" required value={eventDate} onChange={(e) => setEventDate(e.target.value)} className={`w-full rounded-2xl p-3 text-xs sm:text-sm text-[#432818] focus:outline-none transition-all ${!dateCheck.isAvailable && eventDate
+                        <input id="quote-event-date" type="date" required min={minDate} value={eventDate} onChange={(e) => {
+                            onDateChange?.(e.target.value);
+                        }} className={`w-full rounded-2xl p-3 text-xs sm:text-sm text-[#432818] focus:outline-none transition-all ${!dateCheck.isAvailable && eventDate
                     ? 'bg-rose-50 border-2 border-rose-400 focus:ring-2 focus:ring-rose-300'
                     : 'bg-[#FFF8F2] border border-[#F7D5D9] focus:ring-2 focus:ring-[#C44E72]/40'}`}/>
                         <p className="text-[10px] text-[#8A645A] mt-1">
@@ -419,56 +449,61 @@ export const CotizadorWizard = ({ sectionRef, initialProduct = 'Torta Personaliz
                         </p>
 
                         {/* Status Message for the Date */}
-                        {!dateCheck.isAvailable && eventDate ? (<div className="p-3.5 rounded-2xl bg-rose-50 border border-rose-300 text-rose-900 text-xs flex items-start gap-2.5 mt-2.5 shadow-xs animate-fadeIn">
+                        {!dateCheck.isAvailable && eventDate ? (<div role="status" className="p-3.5 rounded-2xl bg-rose-50 border border-rose-300 text-rose-900 text-xs flex items-start gap-2.5 mt-2.5 shadow-xs animate-fadeIn">
                             <XCircle className="w-5 h-5 text-rose-600 shrink-0 mt-0.5"/>
                             <div>
                               <p className="font-bold text-rose-800">Fecha no disponible</p>
                               <p className="text-rose-700 font-medium mt-0.5">{dateCheck.message}</p>
-                              <p className="text-[11px] text-rose-600 mt-1 font-semibold">
-                                🚫 No podemos agendar en días llenos. Por favor selecciona un día libre en verde o amarillo.
-                              </p>
                             </div>
-                          </div>) : dateCheck.isAvailable && eventDate ? (<div className="p-2.5 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs flex items-center gap-2 mt-2 shadow-xs animate-fadeIn">
+                          </div>) : dateCheck.status === 'unconfirmed' && eventDate ? (<div role="status" className="p-2.5 rounded-2xl bg-[#FFF8F2] border border-[#F2E6DA] text-[#8A645A] text-xs flex items-center gap-2 mt-2 shadow-xs animate-fadeIn">
+                            <Calendar className="w-4 h-4 shrink-0"/>
+                            <span className="font-semibold">{dateCheck.message}</span>
+                          </div>) : dateCheck.isAvailable && eventDate ? (<div role="status" className="p-2.5 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs flex items-center gap-2 mt-2 shadow-xs animate-fadeIn">
                             <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0"/>
                             <span className="font-semibold">{dateCheck.message}</span>
                           </div>) : null}
                       </div>
 
                       <div>
-                        <label className="block text-xs font-bold text-[#432818] mb-1.5">
+                        <label htmlFor="quote-cake-message" className="block text-xs font-bold text-[#432818] mb-1.5">
                           Frase o dedicatoria escrita en el pastel:
                         </label>
-                        <input type="text" placeholder="Ej: ¡Feliz Cumpleaños Cami! (o sin dedicatoria)" value={cakeMessage} onChange={(e) => setCakeMessage(e.target.value)} className="w-full bg-[#FFF8F2] border border-[#F7D5D9] rounded-2xl p-3 text-xs sm:text-sm text-[#432818] focus:outline-none focus:ring-2 focus:ring-[#C44E72]/40"/>
+                        <input id="quote-cake-message" type="text" placeholder="Ej: ¡Feliz Cumpleaños Cami! (o sin dedicatoria)" value={cakeMessage} onChange={(e) => setCakeMessage(e.target.value)} className="w-full bg-[#FFF8F2] border border-[#F7D5D9] rounded-2xl p-3 text-xs sm:text-sm text-[#432818] focus:outline-none focus:ring-2 focus:ring-[#C44E72]/40"/>
                       </div>
 
                       <div>
-                        <label className="block text-xs font-bold text-[#432818] mb-1.5">
+                        <label htmlFor="quote-client-name" className="block text-xs font-bold text-[#432818] mb-1.5">
                           Tu nombre y apellido: *
                         </label>
-                        <input type="text" required placeholder="Tu nombre completo" value={clientName} onChange={(e) => setClientName(e.target.value)} className="w-full bg-[#FFF8F2] border border-[#F7D5D9] rounded-2xl p-3 text-xs sm:text-sm text-[#432818] focus:outline-none focus:ring-2 focus:ring-[#C44E72]/40"/>
+                        <input id="quote-client-name" type="text" required placeholder="Tu nombre completo" value={clientName} onChange={(e) => setClientName(e.target.value)} className="w-full bg-[#FFF8F2] border border-[#F7D5D9] rounded-2xl p-3 text-xs sm:text-sm text-[#432818] focus:outline-none focus:ring-2 focus:ring-[#C44E72]/40"/>
                       </div>
 
                       <div>
-                        <label className="block text-xs font-bold text-[#432818] mb-1.5">
+                        <label htmlFor="quote-client-phone" className="block text-xs font-bold text-[#432818] mb-1.5">
                           Número de WhatsApp:
                         </label>
-                        <input type="tel" placeholder="Ej: +52 55 1234 5678" value={clientPhone} onChange={(e) => setClientPhone(e.target.value)} className="w-full bg-[#FFF8F2] border border-[#F7D5D9] rounded-2xl p-3 text-xs sm:text-sm text-[#432818] focus:outline-none focus:ring-2 focus:ring-[#C44E72]/40"/>
+                        <input id="quote-client-phone" type="tel" placeholder="Ej: +52 55 1234 5678" value={clientPhone} onChange={(e) => setClientPhone(e.target.value)} className="w-full bg-[#FFF8F2] border border-[#F7D5D9] rounded-2xl p-3 text-xs sm:text-sm text-[#432818] focus:outline-none focus:ring-2 focus:ring-[#C44E72]/40"/>
                       </div>
                     </div>
 
                     <div>
-                      <label className="block text-xs font-bold text-[#432818] mb-1.5">
+                      <label htmlFor="quote-extra-notes" className="block text-xs font-bold text-[#432818] mb-1.5">
                         Notas adicionales, temática específica o link a fotos de referencia:
                       </label>
-                      <textarea rows={3} placeholder="Cuéntanos cualquier detalle especial, alergias o referencias de fotos de nuestra galería/Pinterest..." value={extraNotes} onChange={(e) => setExtraNotes(e.target.value)} className="w-full bg-[#FFF8F2] border border-[#F7D5D9] rounded-2xl p-3 text-xs sm:text-sm text-[#432818] focus:outline-none focus:ring-2 focus:ring-[#C44E72]/40"/>
+                      <textarea id="quote-extra-notes" rows={3} placeholder="Cuéntanos cualquier detalle especial, alergias o referencias de fotos de nuestra galería/Pinterest..." value={extraNotes} onChange={(e) => setExtraNotes(e.target.value)} className="w-full bg-[#FFF8F2] border border-[#F7D5D9] rounded-2xl p-3 text-xs sm:text-sm text-[#432818] focus:outline-none focus:ring-2 focus:ring-[#C44E72]/40"/>
                     </div>
+
+                    {reservationError && (<p role="alert" className="text-xs font-semibold text-rose-700 bg-rose-50 border border-rose-200 rounded-xl p-3">{reservationError}</p>)}
 
                     {/* Resumen Card Before Finish */}
                     <div className="bg-[#FFF8F2] p-5 rounded-2xl border border-[#F2E6DA] flex flex-col sm:flex-row items-center justify-between gap-4">
                       <div>
                         <p className="text-xs text-[#8A645A] font-semibold">Resumen de tu diseño:</p>
-                        <p className="font-fraunces text-base font-bold text-[#432818]">
-                          {productType} • {servings} • {flavorBase}
+                        <p className="font-fraunces text-base font-bold text-[#432818] break-words">
+                          {selectedProductName} • {servings}
+                        </p>
+                        <p className="text-xs text-[#432818] break-words">
+                          {flavorBaseName} con {flavorFillingName} • {styleTheme} • {colorPalette}
                         </p>
                       </div>
                       <div className="text-right">
@@ -493,7 +528,7 @@ export const CotizadorWizard = ({ sectionRef, initialProduct = 'Torta Personaliz
                           <span>Quiero cotizar mi pedido</span>
                         </button>
                         {!dateCheck.isAvailable && eventDate && (<p className="text-[11px] font-bold text-rose-600 mt-2">
-                            ⚠️ Selecciona una fecha con cupos disponibles para continuar
+                            ⚠️ {dateCheck.message}
                           </p>)}
                       </div>
                     </div>
@@ -524,7 +559,7 @@ export const CotizadorWizard = ({ sectionRef, initialProduct = 'Torta Personaliz
                 <div className="bg-[#FFF8F2] p-6 rounded-3xl border border-[#F7D5D9] text-left mb-8 shadow-xs">
                   <div className="flex justify-between items-center border-b border-[#F2E6DA] pb-3 mb-3">
                     <span className="text-xs font-bold text-[#8A645A]">Producto:</span>
-                    <span className="text-xs font-bold text-[#432818]">{productType}</span>
+                    <span className="text-xs font-bold text-[#432818] text-right">{selectedProductName}</span>
                   </div>
                   <div className="flex justify-between items-center border-b border-[#F2E6DA] pb-3 mb-3">
                     <span className="text-xs font-bold text-[#8A645A]">Porciones:</span>
@@ -532,12 +567,40 @@ export const CotizadorWizard = ({ sectionRef, initialProduct = 'Torta Personaliz
                   </div>
                   <div className="flex justify-between items-center border-b border-[#F2E6DA] pb-3 mb-3">
                     <span className="text-xs font-bold text-[#8A645A]">Sabores:</span>
-                    <span className="text-xs font-bold text-[#432818]">{flavorBase} con {flavorFilling}</span>
+                    <span className="text-xs font-bold text-[#432818] text-right">{flavorBaseName} con {flavorFillingName}</span>
+                  </div>
+                  <div className="flex justify-between items-center border-b border-[#F2E6DA] pb-3 mb-3">
+                    <span className="text-xs font-bold text-[#8A645A]">Ocasión:</span>
+                    <span className="text-xs font-bold text-[#432818] text-right">{occasion}</span>
+                  </div>
+                  <div className="flex justify-between items-center border-b border-[#F2E6DA] pb-3 mb-3">
+                    <span className="text-xs font-bold text-[#8A645A]">Estilo y paleta:</span>
+                    <span className="text-xs font-bold text-[#432818] text-right">{styleTheme} • {colorPalette}</span>
+                  </div>
+                  <div className="flex justify-between items-center border-b border-[#F2E6DA] pb-3 mb-3">
+                    <span className="text-xs font-bold text-[#8A645A]">Dedicatoria:</span>
+                    <span className="text-xs font-bold text-[#432818] text-right">{cakeMessage || 'Sin dedicatoria por ahora'}</span>
                   </div>
                   <div className="flex justify-between items-center border-b border-[#F2E6DA] pb-3 mb-3">
                     <span className="text-xs font-bold text-[#8A645A]">Fecha del evento:</span>
                     <span className="text-xs font-bold text-[#C44E72]">{eventDate || 'Por coordinar'}</span>
                   </div>
+                  <div className="flex justify-between items-center border-b border-[#F2E6DA] pb-3 mb-3">
+                    <span className="text-xs font-bold text-[#8A645A]">Disponibilidad:</span>
+                    <span className="text-xs font-bold text-[#432818] text-right">{dateCheck.message}</span>
+                  </div>
+                  <div className="flex justify-between items-center border-b border-[#F2E6DA] pb-3 mb-3">
+                    <span className="text-xs font-bold text-[#8A645A]">Cliente:</span>
+                    <span className="text-xs font-bold text-[#432818] text-right">{clientName}</span>
+                  </div>
+                  {clientPhone && (<div className="flex justify-between items-center border-b border-[#F2E6DA] pb-3 mb-3">
+                    <span className="text-xs font-bold text-[#8A645A]">WhatsApp:</span>
+                    <span className="text-xs font-bold text-[#432818] text-right">{clientPhone}</span>
+                  </div>)}
+                  {extraNotes && (<div className="flex justify-between items-center border-b border-[#F2E6DA] pb-3 mb-3">
+                    <span className="text-xs font-bold text-[#8A645A]">Notas / referencia:</span>
+                    <span className="text-xs font-bold text-[#432818] text-right">{extraNotes}</span>
+                  </div>)}
                   <div className="flex justify-between items-center pt-1">
                     <span className="text-xs font-bold text-[#8A645A]">Presupuesto preliminar:</span>
                     <span className="font-fraunces text-lg font-bold text-[#C44E72]">{estimate.min} a {estimate.max} Bs.</span>

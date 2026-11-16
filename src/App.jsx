@@ -16,14 +16,46 @@ import { PageNavigationBanner } from './components/PageNavigationBanner';
 import { Footer } from './components/Footer';
 import { FloatingWhatsApp } from './components/FloatingWhatsApp';
 import { ArrowLeft, ArrowRight, Cake, Sparkles } from 'lucide-react';
+import { checkDateAvailability } from './data/mockData';
+
+const LOCAL_RESERVATIONS_KEY = 'dulce-idea-demo-reserved-spots';
+
+const loadLocalReservations = () => {
+    try {
+        const storedReservations = window.localStorage.getItem(LOCAL_RESERVATIONS_KEY);
+        if (!storedReservations) return {};
+
+        const reservations = JSON.parse(storedReservations);
+        const isValid = reservations &&
+            typeof reservations === 'object' &&
+            !Array.isArray(reservations) &&
+            Object.entries(reservations).every(([date, count]) =>
+                /^\d{4}-\d{2}-\d{2}$/.test(date) && Number.isInteger(count) && count >= 0
+            );
+        if (!isValid) throw new Error('El formato de los cupos guardados no es válido.');
+        return reservations;
+    } catch (error) {
+        console.error('No se pudieron leer los cupos simulados guardados.', error);
+        return {};
+    }
+};
+
 export default function App() {
     const [activePage, setActivePage] = useState('inicio');
     const [selectedCategory, setSelectedCategory] = useState('todos');
-    const [wizardProduct, setWizardProduct] = useState('Torta Personalizada');
+    const [wizardProduct, setWizardProduct] = useState('tortas');
+    const [wizardProductId, setWizardProductId] = useState('');
     const [wizardBase, setWizardBase] = useState('Vainilla Francesa Clásica');
     const [wizardFilling, setWizardFilling] = useState('Frambuesa Confitada Natural');
     const [wizardReference, setWizardReference] = useState('');
-    const [wizardDate, setWizardDate] = useState('2026-09-04');
+    const [wizardDate, setWizardDate] = useState('');
+    const [calendarMonth, setCalendarMonth] = useState(() => {
+        const now = new Date();
+        return new Date(now.getFullYear(), now.getMonth(), 1);
+    });
+    const [reservedSpots, setReservedSpots] = useState(loadLocalReservations);
+    const reservedSpotsRef = useRef(reservedSpots);
+    const [reservationError, setReservationError] = useState('');
     const [pendingAnchor, setPendingAnchor] = useState(null);
 
     const aboutRef = useRef(null);
@@ -111,26 +143,31 @@ export default function App() {
 
     const handleQuoteCategory = (catId) => {
         const categoryNames = {
-            tortas: 'Torta Personalizada',
-            minicakes: 'Mini Bento Cake',
-            cupcakes: 'Caja de Cupcakes Artesanales',
-            cookies: 'Cookies New York Style',
-            boxes: 'Box Dulce Degustación',
-            postres: 'Cheesecake Frutos Rojos',
+            tortas: 'tortas',
+            minicakes: 'minicakes',
+            cupcakes: 'cupcakes',
+            cookies: 'cookies',
+            boxes: 'boxes',
+            postres: 'postres',
         };
-        if (categoryNames[catId]) setWizardProduct(categoryNames[catId]);
+        if (categoryNames[catId]) {
+            setWizardProduct(categoryNames[catId]);
+            setWizardProductId('');
+        }
         handleNavigate('cotizar-disponibilidad', 'cotizador');
     };
 
     const handleSelectProductForQuote = (product) => {
-        setWizardProduct(product.name);
-        if (product.flavorsAvailable.length > 0) setWizardBase(product.flavorsAvailable[0]);
+        setWizardProduct(product.category);
+        setWizardProductId(product.id);
+        if (product.flavorsAvailable.length > 0) setWizardBase(product.flavorsAvailable[0].id);
         handleNavigate('cotizar-disponibilidad', 'cotizador');
     };
 
     const handlePreselectFlavors = (base, filling) => {
         setWizardBase(base);
         setWizardFilling(filling);
+        setWizardProductId('');
         handleNavigate('cotizar-disponibilidad', 'cotizador');
     };
 
@@ -138,6 +175,37 @@ export default function App() {
         setWizardReference(referenceTitle);
         handleNavigate('cotizar-disponibilidad', 'cotizador');
     };
+    const handleSelectDate = (dateStr) => {
+        setWizardDate(dateStr);
+        if (!dateStr) return;
+        const [year, month] = dateStr.split('-').map(Number);
+        setCalendarMonth(new Date(year, month - 1, 1));
+    };
+    const handleQuoteSubmit = useCallback((dateStr) => {
+        setReservationError('');
+        const availability = checkDateAvailability(dateStr, new Date(), reservedSpotsRef.current);
+        if (availability.status === 'unconfirmed') return true;
+        if (availability.status !== 'available' && availability.status !== 'few') {
+            setReservationError('Esa fecha ya no tiene cupos disponibles. Elige otra fecha para continuar.');
+            return false;
+        }
+
+        const nextReservations = {
+            ...reservedSpotsRef.current,
+            [dateStr]: (reservedSpotsRef.current[dateStr] || 0) + 1
+        };
+        try {
+            window.localStorage.setItem(LOCAL_RESERVATIONS_KEY, JSON.stringify(nextReservations));
+        } catch (error) {
+            console.error('No se pudo guardar el cupo simulado en este navegador.', error);
+            setReservationError('No se pudo guardar el cambio de cupos en este navegador. Intenta de nuevo.');
+            return false;
+        }
+
+        reservedSpotsRef.current = nextReservations;
+        setReservedSpots(nextReservations);
+        return true;
+    }, []);
     return (<div className="min-h-screen bg-[#FFF8F2] text-[#432818] font-sans selection:bg-[#F7D5D9] selection:text-[#432818] flex flex-col justify-between">
       {/* Sticky Header with 5 Page Tabs */}
       <Navbar activePage={activePage} onNavigate={handleNavigate} onOpenOrderModal={() => handleNavigate('cotizar-disponibilidad', 'cotizador')}/>
@@ -289,10 +357,10 @@ export default function App() {
         ========================================================================== */}
         {activePage === 'cotizar-disponibilidad' && (<div key="page-cotizar-disponibilidad" className="animate-fadeIn">
             {/* Disponibilidad & Calendario en vivo (Semáforo de Cupos) */}
-            <AvailabilitySection onSelectDate={(dateStr) => setWizardDate(dateStr)} onGoToQuote={() => scrollToAnchor('cotizador')}/>
+            <AvailabilitySection selectedDate={wizardDate} visibleMonth={calendarMonth} reservedSpots={reservedSpots} onVisibleMonthChange={setCalendarMonth} onSelectDate={handleSelectDate} onGoToQuote={() => scrollToAnchor('cotizador')}/>
 
             {/* Formulario Guiado / Cotizador Wizard */}
-            <CotizadorWizard sectionRef={quoteRef} key={`${wizardProduct}-${wizardBase}-${wizardFilling}-${wizardReference}-${wizardDate}`} initialProduct={wizardProduct} initialBase={wizardBase} initialFilling={wizardFilling} initialReference={wizardReference} initialDate={wizardDate}/>
+            <CotizadorWizard sectionRef={quoteRef} key={`${wizardProduct}-${wizardProductId}-${wizardBase}-${wizardFilling}-${wizardReference}`} initialProduct={wizardProduct} initialProductId={wizardProductId} initialBase={wizardBase} initialFilling={wizardFilling} initialReference={wizardReference} initialDate={wizardDate} visibleMonth={calendarMonth} reservedSpots={reservedSpots} reservationError={reservationError} onQuoteSubmit={handleQuoteSubmit} onVisibleMonthChange={setCalendarMonth} onDateChange={handleSelectDate}/>
 
             {/* Bottom Page Transition Navigator */}
             <div className="py-12 bg-white border-t border-[#F2E6DA]">

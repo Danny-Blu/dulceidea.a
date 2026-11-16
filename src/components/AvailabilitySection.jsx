@@ -1,12 +1,25 @@
 import { useState } from 'react';
-import { AVAILABILITY_CARDS, CALENDAR_DAYS_SEPTEMBER_2026, BUSY_DAYS_SEPTEMBER_2026 } from '../data/mockData';
-import { Clock, AlertCircle, CheckCircle2, Sparkles } from 'lucide-react';
+import { AVAILABILITY_CARDS, checkDateAvailability, getCalendarDays } from '../data/mockData';
+import { Clock, AlertCircle, CheckCircle2, Sparkles, ChevronLeft, ChevronRight } from 'lucide-react';
 import { CherryDoodle } from './Doodles';
-export const AvailabilitySection = ({ onSelectDate, onGoToQuote }) => {
-    // Calendar month state
-    const [currentMonth] = useState('Septiembre 2026');
-    // Primer día disponible por defecto (por ej. día 4 de septiembre)
-    const [selectedDay, setSelectedDay] = useState(4);
+export const AvailabilitySection = ({ selectedDate = '', visibleMonth, reservedSpots = {}, onVisibleMonthChange, onSelectDate, onGoToQuote }) => {
+    const [fallbackMonth] = useState(() => {
+        const now = new Date();
+        return new Date(now.getFullYear(), now.getMonth(), 1);
+    });
+    const [today] = useState(() => new Date());
+    const month = visibleMonth || fallbackMonth;
+    const year = month.getFullYear();
+    const monthIndex = month.getMonth();
+    const monthLabel = new Intl.DateTimeFormat('es-ES', { month: 'long', year: 'numeric' }).format(month);
+    const calendarDays = getCalendarDays(year, monthIndex, today, reservedSpots);
+    const leadingEmptyDays = (new Date(year, monthIndex, 1).getDay() + 6) % 7;
+    const selectedDateParts = selectedDate ? selectedDate.split('-').map(Number) : [];
+    const selectedDay = selectedDateParts[2] || null;
+    const selectedDateCheck = checkDateAvailability(selectedDate, today, reservedSpots);
+    const changeMonth = (amount) => {
+        onVisibleMonthChange?.(new Date(year, monthIndex + amount, 1));
+    };
     const getDayStatusClasses = (status, isSelected) => {
         if (status === 'busy') {
             return 'bg-rose-50 text-rose-400 border-rose-200 cursor-not-allowed opacity-60 line-through';
@@ -16,27 +29,14 @@ export const AvailabilitySection = ({ onSelectDate, onGoToQuote }) => {
         }
         return `bg-emerald-50 text-emerald-800 border-emerald-200 hover:bg-emerald-100 cursor-pointer ${isSelected ? 'ring-2 ring-[#C44E72] shadow-md scale-105 bg-emerald-100 font-extrabold' : ''}`;
     };
-    const handleSelectDay = (day) => {
-        if (BUSY_DAYS_SEPTEMBER_2026.includes(day)) {
-            return; // No permite seleccionar días llenos
-        }
-        setSelectedDay(day);
-        const dayStr = day < 10 ? `0${day}` : `${day}`;
-        if (onSelectDate) {
-            onSelectDate(`2026-09-${dayStr}`);
-        }
+    const handleSelectDay = (slot) => {
+        if (slot.isPast || slot.status === 'busy') return;
+        onSelectDate?.(slot.dateStr);
     };
     const handleReserveDay = () => {
-        if (BUSY_DAYS_SEPTEMBER_2026.includes(selectedDay))
-            return;
-        const dayStr = selectedDay < 10 ? `0${selectedDay}` : `${selectedDay}`;
-        const dateStr = `2026-09-${dayStr}`;
-        if (onSelectDate) {
-            onSelectDate(dateStr);
-        }
+        if (!selectedDateCheck.isAvailable) return;
         onGoToQuote?.();
     };
-    const selectedSlot = CALENDAR_DAYS_SEPTEMBER_2026.find((s) => s.day === selectedDay);
     return (<section id="disponibilidad" className="py-20 lg:py-28 bg-[#FBE8EC]/30 relative border-t border-[#F7D5D9]/40">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         
@@ -100,15 +100,20 @@ export const AvailabilitySection = ({ onSelectDate, onGoToQuote }) => {
                 Agenda del Taller
               </span>
               <h4 className="font-fraunces text-2xl font-bold text-[#432818]">
-                Semáforo de Cupos en Vivo
+                Semáforo de Cupos
               </h4>
             </div>
 
-            {/* Month selector indicator */}
-            <div className="flex items-center gap-3">
-              <span className="font-fraunces text-base font-bold text-[#432818] bg-[#FFF8F2] px-4 py-1.5 rounded-full border border-[#F2E6DA]">
-                {currentMonth}
+            <div className="flex items-center gap-2" aria-label="Navegar por los meses del calendario">
+              <button type="button" onClick={() => changeMonth(-1)} aria-label="Mes anterior" className="p-2 rounded-full border border-[#F2E6DA] text-[#432818] hover:bg-[#FBE8EC]">
+                <ChevronLeft className="w-4 h-4"/>
+              </button>
+              <span style={{ textTransform: 'capitalize' }} className="font-fraunces text-base font-bold text-[#432818] bg-[#FFF8F2] px-4 py-1.5 rounded-full border border-[#F2E6DA]" aria-live="polite">
+                {monthLabel}
               </span>
+              <button type="button" onClick={() => changeMonth(1)} aria-label="Mes siguiente" className="p-2 rounded-full border border-[#F2E6DA] text-[#432818] hover:bg-[#FBE8EC]">
+                <ChevronRight className="w-4 h-4"/>
+              </button>
             </div>
           </div>
 
@@ -120,13 +125,20 @@ export const AvailabilitySection = ({ onSelectDate, onGoToQuote }) => {
             </div>
             <div className="flex items-center gap-1.5">
               <span className="w-3 h-3 rounded-full bg-amber-500"/>
-              <span className="text-amber-800">Últimos 2 Cupos</span>
+              <span className="text-amber-800">Últimos 1–3 cupos</span>
             </div>
             <div className="flex items-center gap-1.5">
               <span className="w-3 h-3 rounded-full bg-rose-400"/>
               <span className="text-rose-700">Taller Lleno / Producción Cerrada (No disponible)</span>
             </div>
+            <div className="flex items-center gap-1.5">
+              <span className="w-3 h-3 rounded-full bg-[#F2E6DA]"/>
+              <span className="text-[#8A645A]">A confirmar</span>
+            </div>
           </div>
+          <p className="text-xs text-[#8A645A] mb-4">
+            La agenda es demostrativa y toda fecha requiere confirmación del taller. Al generar una cotización con cupos asignados se descuenta uno solo en este navegador; las fechas “A confirmar” no descuentan y no hay sincronización entre clientes.
+          </p>
 
           {/* Calendar Day Grid */}
           <div className="grid grid-cols-7 gap-2 sm:gap-3 text-center mb-6">
@@ -134,15 +146,26 @@ export const AvailabilitySection = ({ onSelectDate, onGoToQuote }) => {
                 {d}
               </div>))}
 
-            {CALENDAR_DAYS_SEPTEMBER_2026.map((item) => {
-            const isSelected = selectedDay === item.day;
-            const isBusy = item.status === 'busy';
-            return (<button key={item.day} type="button" id={`calendar-day-${item.day}`} disabled={isBusy} aria-disabled={isBusy} title={isBusy ? `Día ${item.day}: Lleno (sin cupos)` : `Día ${item.day}: ${item.badgeText}`} onClick={() => handleSelectDay(item.day)} className={`p-2 sm:p-3 rounded-2xl border text-xs font-bold transition-all relative ${getDayStatusClasses(item.status, isSelected)}`}>
-                  <span className={isBusy ? 'text-rose-400' : ''}>{item.day}</span>
-                  {item.status === 'few' && (<span className="block text-[9px] text-amber-700 font-normal">2 cupos</span>)}
-                  {item.status === 'busy' && (<span className="block text-[9px] text-rose-500 font-semibold no-underline">
-                      Lleno
-                    </span>)}
+            {Array.from({ length: leadingEmptyDays }, (_, index) => (<span key={`empty-${index}`} aria-hidden="true"/>))}
+            {calendarDays.map((item) => {
+            const isSelected = selectedDate === item.dateStr;
+            const isUnavailable = item.isPast || item.status === 'busy';
+            const statusClasses = item.status === 'busy'
+                ? 'bg-rose-50 text-rose-400 border-rose-200 cursor-not-allowed opacity-60 line-through'
+                : item.status === 'past'
+                    ? 'bg-[#FFF8F2] text-[#8A645A] border-[#F2E6DA] cursor-not-allowed opacity-60'
+                    : item.status === 'few'
+                        ? getDayStatusClasses('few', isSelected)
+                        : item.status === 'available'
+                            ? getDayStatusClasses('available', isSelected)
+                            : `bg-[#FFF8F2] text-[#8A645A] border-[#F2E6DA] hover:bg-[#FBE8EC] cursor-pointer ${isSelected ? 'ring-2 ring-[#C44E72] shadow-md scale-105 font-extrabold' : ''}`;
+            const pastClass = item.isPast && item.status !== 'busy' ? 'opacity-50' : '';
+            return (<button key={item.dateStr} type="button" id={`calendar-day-${item.dateStr}`} disabled={isUnavailable} aria-pressed={isSelected} aria-label={`${item.day} de ${monthLabel}: ${item.badgeText}`} title={item.badgeText} onClick={() => handleSelectDay(item)} style={item.isPast ? { cursor: 'not-allowed' } : undefined} className={`p-2 sm:p-3 rounded-2xl border text-xs font-bold transition-all relative ${statusClasses} ${pastClass}`}>
+                  <span>{item.day}</span>
+                  {item.status === 'few' && (<span className="block text-[9px] text-amber-700 font-normal">{item.spotsRemaining} {item.spotsRemaining === 1 ? 'cupo' : 'cupos'}</span>)}
+                  {item.status === 'available' && (<span className="block text-[9px] text-emerald-700 font-normal">{item.spotsRemaining} cupos</span>)}
+                  {item.status === 'busy' && (<span className="block text-[9px] text-rose-500 font-semibold no-underline">Lleno</span>)}
+                  {item.status === 'unconfirmed' && (<span className="block text-[9px] font-normal">A confirmar</span>)}
                 </button>);
         })}
           </div>
@@ -151,23 +174,29 @@ export const AvailabilitySection = ({ onSelectDate, onGoToQuote }) => {
           <div className="bg-[#FFF8F2] p-5 rounded-2xl border border-[#F2E6DA] flex flex-col sm:flex-row items-center justify-between gap-4">
             <div className="flex items-center gap-3">
               <div className="w-10 h-10 rounded-full bg-[#C44E72] text-white flex items-center justify-center font-bold text-sm">
-                {selectedDay}
+                {selectedDay || '—'}
               </div>
               <div>
                 <p className="text-xs font-bold text-[#432818]">
-                  Fecha seleccionada: {selectedDay} de Septiembre
+                  {selectedDate
+                    ? `Fecha seleccionada: ${new Intl.DateTimeFormat('es-ES', { dateStyle: 'long' }).format(new Date(`${selectedDate}T00:00:00`))}`
+                    : 'Selecciona una fecha para consultar'}
                 </p>
-                {selectedSlot?.status === 'few' ? (<p className="text-[11px] text-amber-700 font-semibold flex items-center gap-1">
+                {selectedDateCheck.status === 'few' ? (<p className="text-[11px] text-amber-700 font-semibold flex items-center gap-1">
                     <AlertCircle className="w-3.5 h-3.5 text-amber-600"/>
-                    Últimos 2 cupos disponibles para esta fecha
-                  </p>) : (<p className="text-[11px] text-emerald-700 font-semibold flex items-center gap-1">
+                    {selectedDateCheck.message}
+                  </p>) : selectedDateCheck.status === 'unconfirmed' ? (<p className="text-[11px] text-[#8A645A] font-semibold">
+                    {selectedDateCheck.message}
+                  </p>) : selectedDateCheck.status === 'busy' || selectedDateCheck.status === 'past' || selectedDateCheck.status === 'invalid' ? (<p className="text-[11px] text-rose-700 font-semibold">
+                    {selectedDateCheck.message}
+                  </p>) : selectedDate ? (<p className="text-[11px] text-emerald-700 font-semibold flex items-center gap-1">
                     <CheckCircle2 className="w-3.5 h-3.5"/>
-                    Cupo disponible para hornear tu pedido
-                  </p>)}
+                    {selectedDateCheck.message}
+                  </p>) : null}
               </div>
             </div>
 
-            <button type="button" onClick={handleReserveDay} className="inline-flex items-center gap-2 bg-[#C44E72] hover:bg-[#AB3A5D] text-white px-6 py-2.5 rounded-full font-bold text-xs shadow-xs transition-all cursor-pointer">
+            <button type="button" onClick={handleReserveDay} disabled={!selectedDateCheck.isAvailable} className={`inline-flex items-center gap-2 bg-[#C44E72] hover:bg-[#AB3A5D] text-white px-6 py-2.5 rounded-full font-bold text-xs shadow-xs transition-all ${selectedDateCheck.isAvailable ? 'cursor-pointer' : 'cursor-not-allowed opacity-50'}`}>
               <Sparkles className="w-3.5 h-3.5 text-[#F5C49D]"/>
               <span>Apartar para este día</span>
             </button>

@@ -16,6 +16,14 @@ export const Navbar = ({ activePage, onNavigate, onOpenOrderModal }) => {
         window.addEventListener('scroll', handleScroll);
         return () => window.removeEventListener('scroll', handleScroll);
     }, []);
+    useEffect(() => {
+        if (!mobileMenuOpen) return undefined;
+        const handleKeyDown = (event) => {
+            if (event.key === 'Escape') setMobileMenuOpen(false);
+        };
+        window.addEventListener('keydown', handleKeyDown);
+        return () => window.removeEventListener('keydown', handleKeyDown);
+    }, [mobileMenuOpen]);
     const navPages = [
         { id: 'inicio', label: 'Inicio', shortLabel: 'Inicio', icon: <Cake className="w-4 h-4"/> },
         { id: 'menu-sabores', label: 'Menú & Sabores', shortLabel: 'Menú', icon: <BookOpen className="w-4 h-4"/> },
@@ -79,7 +87,7 @@ export const Navbar = ({ activePage, onNavigate, onOpenOrderModal }) => {
             </button>
 
             {/* Mobile Hamburger Button */}
-            <button type="button" id="mobile-menu-toggle-btn" onClick={() => setMobileMenuOpen(!mobileMenuOpen)} className="lg:hidden p-2 rounded-full text-[#432818] hover:bg-[#FBE8EC] transition-colors focus:outline-none border border-[#F2E6DA]" aria-label="Abrir menú">
+            <button type="button" id="mobile-menu-toggle-btn" onClick={() => setMobileMenuOpen(!mobileMenuOpen)} className="lg:hidden p-2 rounded-full text-[#432818] hover:bg-[#FBE8EC] transition-colors focus:outline-none border border-[#F2E6DA]" aria-label={mobileMenuOpen ? 'Cerrar menú' : 'Abrir menú'} aria-expanded={mobileMenuOpen} aria-controls="mobile-navigation">
               {mobileMenuOpen ? <X className="w-6 h-6"/> : <Menu className="w-6 h-6"/>}
             </button>
           </div>
@@ -87,7 +95,7 @@ export const Navbar = ({ activePage, onNavigate, onOpenOrderModal }) => {
       </div>
 
       {/* Mobile Drawer Menu */}
-      {mobileMenuOpen && (<div className="lg:hidden bg-white/98 backdrop-blur-md border-b border-[#F2E6DA] px-5 py-5 shadow-xl transition-all">
+      {mobileMenuOpen && (<div id="mobile-navigation" style={{ maxHeight: 'calc(100vh - 5rem)' }} className="lg:hidden bg-white/98 backdrop-blur-md border-b border-[#F2E6DA] px-5 py-5 shadow-xl transition-all overflow-y-auto">
           <p className="text-xs font-bold text-[#8A645A] uppercase tracking-wider mb-2 px-2">
             Páginas de la pastelería
           </p>

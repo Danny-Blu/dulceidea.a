@@ -37,6 +37,15 @@ body {
   background-color: #FFF8F2;
 }
 
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  outline: 3px solid #C44E72 !important;
+  outline-offset: 3px;
+}
+
 h1, h2, h3, h4, .font-heading {
   font-family: 'Fraunces', Georgia, serif;
 }

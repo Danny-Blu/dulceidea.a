@@ -684,46 +684,14 @@ export const FAQ_DATA = [
         answer: 'En caso de fuerza mayor puedes reprogramar la fecha de tu pedido con al menos 4 días de anticipación (sujeto a disponibilidad de la nueva fecha). Debido a la reserva exclusiva de fecha y compra de insumos frescos, el 50% de anticipo no es reembolsable en caso de cancelación total.'
     }
 ];
-// Los cupos son una simulación local; no representan disponibilidad real del taller.
-const DEMO_BUSY_DAYS = [1, 2, 6, 7, 12, 13, 19, 20, 26];
-const DEMO_FEW_DAYS = [3, 11, 18, 25];
-
-const getSeptemberDemoAvailability = (day, reservedSpots = {}) => {
-    const dateStr = `2026-09-${String(day).padStart(2, '0')}`;
-    const baseSpots = DEMO_BUSY_DAYS.includes(day)
-        ? 0
-        : DEMO_FEW_DAYS.includes(day)
-            ? day % 2 === 0 ? 2 : 3
-            : 8;
-    const spotsRemaining = Math.max(0, baseSpots - (reservedSpots[dateStr] || 0));
-    const status = spotsRemaining === 0 ? 'busy' : spotsRemaining <= 3 ? 'few' : 'available';
-    return { status, spotsRemaining };
-};
-
-const getSeededAvailability = (dateStr, reservedSpots = {}) => {
-    const [year, month, day] = dateStr.split('-').map(Number);
-    const seed = day * 37 + month * 19 + year * 13;
-    const bucket = seed % 100;
-    if (bucket < 10) return { status: 'unconfirmed', spotsRemaining: null };
-
-    const baseSpots = bucket < 28
-        ? 0
-        : bucket < 55
-            ? 2 + ((seed >>> 8) % 2)
-            : 4 + ((seed >>> 8) % 5);
-    const spotsRemaining = Math.max(0, baseSpots - (reservedSpots[dateStr] || 0));
-    const status = spotsRemaining === 0 ? 'busy' : spotsRemaining <= 3 ? 'few' : 'available';
-    return { status, spotsRemaining };
-};
-
 const getAvailabilityMessage = (status, spotsRemaining) => {
-    if (status === 'busy') return 'Esta fecha aparece sin cupos en la agenda demostrativa.';
-    if (status === 'few') return `Quedan ${spotsRemaining} ${spotsRemaining === 1 ? 'cupo' : 'cupos'} en la agenda demostrativa; disponibilidad sujeta a confirmación.`;
-    if (status === 'available') return `Quedan ${spotsRemaining} cupos en la agenda demostrativa; disponibilidad sujeta a confirmación.`;
-    return 'La disponibilidad de esta fecha debe confirmarse con el taller.';
+    if (status === 'busy') return 'Esta fecha ya no tiene cupos disponibles.';
+    if (status === 'few') return `Quedan ${spotsRemaining} ${spotsRemaining === 1 ? 'cupo' : 'cupos'}; la solicitud no aparta la fecha.`;
+    if (status === 'available') return `Hay ${spotsRemaining} cupos; la solicitud no aparta la fecha.`;
+    return 'No hay disponibilidad publicada para esta fecha; debe confirmarse con el taller.';
 };
 
-export function checkDateAvailability(dateStr, today = new Date(), reservedSpots = {}) {
+export function checkDateAvailability(dateStr, today = new Date(), availabilityByDate = {}) {
     if (!dateStr) {
         return { isAvailable: false, status: 'unselected', message: 'Por favor selecciona una fecha para tu evento.' };
     }
@@ -746,52 +714,34 @@ export function checkDateAvailability(dateStr, today = new Date(), reservedSpots
         return { isAvailable: false, status: 'past', message: 'No puedes seleccionar una fecha pasada.' };
     }
 
-    if (year === 2026 && month === 9) {
-        const { status, spotsRemaining } = getSeptemberDemoAvailability(day, reservedSpots);
-        return {
-            isAvailable: status !== 'busy',
-            status,
-            spotsRemaining,
-            message: getAvailabilityMessage(status, spotsRemaining)
-        };
-    }
-
-    if (year > 2026 || (year === 2026 && month >= 10)) {
-        const { status, spotsRemaining } = getSeededAvailability(dateStr, reservedSpots);
-        return {
-            isAvailable: status !== 'busy',
-            status,
-            spotsRemaining,
-            message: getAvailabilityMessage(status, spotsRemaining)
-        };
-    }
-
-    return { isAvailable: true, status: 'unconfirmed', spotsRemaining: null, message: getAvailabilityMessage('unconfirmed') };
+    const availability = availabilityByDate[dateStr];
+    const status = availability?.status ?? 'unconfirmed';
+    const spotsRemaining = availability && status !== 'unconfirmed'
+        ? Math.max(0, availability.capacity - availability.reservedCount)
+        : null;
+    return {
+        isAvailable: status !== 'busy',
+        status,
+        spotsRemaining,
+        message: getAvailabilityMessage(status, spotsRemaining)
+    };
 }
 
-export function getCalendarDays(year, monthIndex, today = new Date(), reservedSpots = {}) {
+export function getCalendarDays(year, monthIndex, today = new Date(), availabilityByDate = {}) {
     const daysInMonth = new Date(year, monthIndex + 1, 0).getDate();
     return Array.from({ length: daysInMonth }, (_, index) => {
         const day = index + 1;
         const dateStr = `${year}-${String(monthIndex + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
-        const availability = checkDateAvailability(dateStr, today, reservedSpots);
+        const availability = checkDateAvailability(dateStr, today, availabilityByDate);
         const isPast = availability.status === 'past';
-        const demoAvailability = year === 2026 && monthIndex === 8
-            ? getSeptemberDemoAvailability(day)
-            : year > 2026 || (year === 2026 && monthIndex >= 9)
-                ? getSeededAvailability(dateStr)
-                : null;
-        const visibleAvailability = isPast && demoAvailability ? demoAvailability : availability;
-        const status = visibleAvailability.status;
-        const badgeText = isPast
-            ? `${getAvailabilityMessage(status, visibleAvailability.spotsRemaining)}; fecha pasada`
-            : getAvailabilityMessage(status, visibleAvailability.spotsRemaining);
+        const status = availability.status;
+        const badgeText = availability.message;
         return {
             day,
             dateStr,
             status,
             isPast,
-            spotsRemaining: visibleAvailability.spotsRemaining,
+            spotsRemaining: availability.spotsRemaining,
             badgeText
         };
     });

@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { AVAILABILITY_CARDS, checkDateAvailability, getCalendarDays } from '../data/mockData';
 import { Clock, AlertCircle, CheckCircle2, Sparkles, ChevronLeft, ChevronRight } from 'lucide-react';
 import { CherryDoodle } from './Doodles';
-export const AvailabilitySection = ({ selectedDate = '', visibleMonth, reservedSpots = {}, onVisibleMonthChange, onSelectDate, onGoToQuote }) => {
+export const AvailabilitySection = ({ selectedDate = '', visibleMonth, availabilityByDate = {}, onVisibleMonthChange, onSelectDate, onGoToQuote }) => {
     const [fallbackMonth] = useState(() => {
         const now = new Date();
         return new Date(now.getFullYear(), now.getMonth(), 1);
@@ -12,11 +12,11 @@ export const AvailabilitySection = ({ selectedDate = '', visibleMonth, reservedS
     const year = month.getFullYear();
     const monthIndex = month.getMonth();
     const monthLabel = new Intl.DateTimeFormat('es-ES', { month: 'long', year: 'numeric' }).format(month);
-    const calendarDays = getCalendarDays(year, monthIndex, today, reservedSpots);
+    const calendarDays = getCalendarDays(year, monthIndex, today, availabilityByDate);
     const leadingEmptyDays = (new Date(year, monthIndex, 1).getDay() + 6) % 7;
     const selectedDateParts = selectedDate ? selectedDate.split('-').map(Number) : [];
     const selectedDay = selectedDateParts[2] || null;
-    const selectedDateCheck = checkDateAvailability(selectedDate, today, reservedSpots);
+    const selectedDateCheck = checkDateAvailability(selectedDate, today, availabilityByDate);
     const changeMonth = (amount) => {
         onVisibleMonthChange?.(new Date(year, monthIndex + amount, 1));
     };
@@ -137,7 +137,7 @@ export const AvailabilitySection = ({ selectedDate = '', visibleMonth, reservedS
             </div>
           </div>
           <p className="text-xs text-[#8A645A] mb-4">
-            La agenda es demostrativa y toda fecha requiere confirmación del taller. Al generar una cotización con cupos asignados se descuenta uno solo en este navegador; las fechas “A confirmar” no descuentan y no hay sincronización entre clientes.
+            La agenda muestra las fechas publicadas por el taller. Enviar una solicitud no reserva ni descuenta cupos; el taller debe confirmar cada pedido. Las fechas “A confirmar” aún no tienen disponibilidad publicada.
           </p>
 
           {/* Calendar Day Grid */}
@@ -198,7 +198,7 @@ export const AvailabilitySection = ({ selectedDate = '', visibleMonth, reservedS
 
             <button type="button" onClick={handleReserveDay} disabled={!selectedDateCheck.isAvailable} className={`inline-flex items-center gap-2 bg-[#C44E72] hover:bg-[#AB3A5D] text-white px-6 py-2.5 rounded-full font-bold text-xs shadow-xs transition-all ${selectedDateCheck.isAvailable ? 'cursor-pointer' : 'cursor-not-allowed opacity-50'}`}>
               <Sparkles className="w-3.5 h-3.5 text-[#F5C49D]"/>
-              <span>Apartar para este día</span>
+              <span>Solicitar cotización</span>
             </button>
           </div>
 

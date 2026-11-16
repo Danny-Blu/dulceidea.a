@@ -1,7 +1,6 @@
-import { CATEGORIES_DATA } from '../data/mockData';
 import { ArrowRight, Clock, Users, Sparkles } from 'lucide-react';
 import { CherryDoodle } from './Doodles';
-export const CategoriesSection = ({ onSelectCategory, onQuoteCategory }) => {
+export const CategoriesSection = ({ categories = [], onSelectCategory, onQuoteCategory }) => {
     return (<section id="categorias" className="py-20 lg:py-28 bg-[#FFF8F2] relative">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         
@@ -26,7 +25,7 @@ export const CategoriesSection = ({ onSelectCategory, onQuoteCategory }) => {
 
         {/* Categories Grid - 6 High Craft Cards with Natural Tones */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-          {CATEGORIES_DATA.map((cat) => (<div key={cat.id} className="bg-white rounded-[28px] border border-[#F2E6DA] card-shadow p-6 flex flex-col justify-between group cursor-pointer hover:-translate-y-1 transition-all">
+          {categories.map((cat) => (<div key={cat.id} className="bg-white rounded-[28px] border border-[#F2E6DA] card-shadow p-6 flex flex-col justify-between group cursor-pointer hover:-translate-y-1 transition-all">
               {/* Image Container with Natural Tones background & rounding */}
               <div className="relative aspect-16/10 overflow-hidden bg-[#FFF8F2] rounded-2xl mb-5 border border-[#F2E6DA]/60">
                 <img src={cat.image} alt={cat.title} className="w-full h-full object-cover transform group-hover:scale-105 transition-transform duration-500" loading="lazy"/>

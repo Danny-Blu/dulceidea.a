@@ -2,7 +2,8 @@ import { useState } from 'react';
 import confetti from 'canvas-confetti';
 import { Sparkles, Calendar, ArrowRight, ArrowLeft, CheckCircle2, MessageCircle, Copy, Check, XCircle } from 'lucide-react';
 import { CherryDoodle, SparkleDoodle } from './Doodles';
-import { CATEGORIES_DATA, FLAVOR_BASES, FLAVOR_FILLINGS, PRODUCTS_MENU_DATA, checkDateAvailability, getCalendarDays } from '../data/mockData';
+import { checkDateAvailability, getCalendarDays } from '../data/mockData';
+import { TurnstileChallenge } from './TurnstileChallenge';
 const productOptionDetails = {
     tortas: { name: 'Torta Personalizada', desc: 'Decorada en buttercream', icon: '🎂' },
     minicakes: { name: 'Mini Cake / Bento', desc: '1 a 3 porciones con packaging', icon: '🧁' },
@@ -11,28 +12,36 @@ const productOptionDetails = {
     boxes: { name: 'Box Dulce Regalo', desc: 'Mini cake + macarons + detalles', icon: '🎁' },
     postres: { name: 'Postres / Tartaletas', desc: 'Mesa dulce individual', icon: '🥧' },
 };
-const productOptions = CATEGORIES_DATA.map(({ id }) => ({ id, ...productOptionDetails[id] }));
 const getInitialOptionId = (options, value) => options.find((option) => option.id === value || option.name === value)?.id ?? options[0]?.id ?? '';
 const normalizeLabel = (label) => label.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
 const getCustomFillingId = (label) => `custom-${normalizeLabel(label).replace(/[^a-z0-9]+/g, '-')}`;
 
-export const CotizadorWizard = ({ sectionRef, initialProduct = 'tortas', initialProductId = '', initialBase = 'Vainilla Francesa Clásica', initialFilling = 'Frambuesa Confitada Natural', initialReference = '', initialDate = '', visibleMonth, reservedSpots = {}, reservationError = '', onQuoteSubmit, onVisibleMonthChange, onDateChange }) => {
-    const initialCatalogProduct = PRODUCTS_MENU_DATA.find((product) => product.id === initialProductId);
+export const CotizadorWizard = ({ sectionRef, categories = [], products = [], featuredBases = [], flavorBases = [], flavorFillings = [], availabilityByDate = {}, initialProduct = 'tortas', initialProductId = '', initialBase = 'Vainilla Francesa Clásica', initialFilling = 'Frambuesa Confitada Natural', initialReference = '', initialDate = '', visibleMonth, onQuoteSubmit, onVisibleMonthChange, onDateChange }) => {
+    const initialCatalogProduct = products.find((product) => product.id === initialProductId);
     const initialCategory = initialCatalogProduct?.category ?? initialProduct;
-    const initialFlavorOptions = initialCatalogProduct?.flavorsAvailable ?? FLAVOR_BASES;
-    const initialFillingOption = FLAVOR_FILLINGS.find((filling) => normalizeLabel(filling.name) === normalizeLabel(initialFilling));
+    const initialFlavorOptions = initialCatalogProduct?.flavorsAvailable ?? featuredBases;
+    const initialFillingOption = flavorFillings.find((filling) => filling.id === initialFilling || normalizeLabel(filling.name) === normalizeLabel(initialFilling));
     const customFillingId = initialFillingOption ? '' : getCustomFillingId(initialFilling);
+    const productOptions = categories.map(({ id, title, description }) => ({
+        id,
+        ...(productOptionDetails[id] ?? { name: title, desc: description, icon: '🍰' })
+    }));
     const [fallbackMonth] = useState(() => {
         const now = new Date();
         return new Date(now.getFullYear(), now.getMonth(), 1);
     });
     const [today] = useState(() => new Date());
     const month = visibleMonth || fallbackMonth;
-    const calendarDays = getCalendarDays(month.getFullYear(), month.getMonth(), today, reservedSpots);
+    const calendarDays = getCalendarDays(month.getFullYear(), month.getMonth(), today, availabilityByDate);
     const monthLabel = new Intl.DateTimeFormat('es-ES', { month: 'long', year: 'numeric' }).format(month);
     const [step, setStep] = useState(1);
     const [copied, setCopied] = useState(false);
     const [orderSent, setOrderSent] = useState(false);
+    const [isSubmitting, setIsSubmitting] = useState(false);
+    const [submitError, setSubmitError] = useState('');
+    const [submittedEstimate, setSubmittedEstimate] = useState(null);
+    const [captchaToken, setCaptchaToken] = useState('');
+    const [captchaResetSignal, setCaptchaResetSignal] = useState(0);
     // Form State
     const [productType, setProductType] = useState(initialCategory);
     const [selectedProductId, setSelectedProductId] = useState(initialCatalogProduct?.id ?? '');
@@ -48,24 +57,18 @@ export const CotizadorWizard = ({ sectionRef, initialProduct = 'tortas', initial
     const [extraNotes, setExtraNotes] = useState(initialReference ? `Inspiración: ${initialReference}` : '');
     const eventDate = initialDate || '';
     // Chequeo de disponibilidad de la fecha elegida
-    const dateCheck = checkDateAvailability(eventDate, today, reservedSpots);
-    const selectedProduct = PRODUCTS_MENU_DATA.find((product) => product.id === selectedProductId);
-    const selectedCategory = CATEGORIES_DATA.find((category) => category.id === productType);
+    const dateCheck = checkDateAvailability(eventDate, today, availabilityByDate);
+    const selectedProduct = products.find((product) => product.id === selectedProductId);
+    const selectedCategory = categories.find((category) => category.id === productType);
     const selectedProductName = selectedProduct?.name ?? selectedCategory?.title ?? productType;
-    const flavorOptions = selectedProduct
-        ? selectedProduct.flavorsAvailable.map((flavor) => {
-            const canonicalFlavor = FLAVOR_BASES.find((base) => base.id === flavor.id);
-            return canonicalFlavor ? { ...flavor, name: canonicalFlavor.name } : flavor;
-        })
-        : FLAVOR_BASES;
-    const flavorBaseName = FLAVOR_BASES.find((flavor) => flavor.id === flavorBase)?.name ?? flavorOptions.find((flavor) => flavor.id === flavorBase)?.name ?? '';
-    const flavorFillingName = FLAVOR_FILLINGS.find((filling) => filling.id === flavorFilling)?.name ?? (flavorFilling === customFillingId ? initialFilling : '');
+    const flavorOptions = selectedProduct ? selectedProduct.flavorsAvailable : featuredBases;
+    const flavorBaseName = flavorBases.find((flavor) => flavor.id === flavorBase)?.name ?? flavorOptions.find((flavor) => flavor.id === flavorBase)?.name ?? '';
+    const flavorFillingName = flavorFillings.find((filling) => filling.id === flavorFilling)?.name ?? (flavorFilling === customFillingId ? initialFilling : '');
     const changeMonth = (amount) => onVisibleMonthChange?.(new Date(month.getFullYear(), month.getMonth() + amount, 1));
     const minDate = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`;
     // Estimated Price Calculation
     const calculateEstimate = () => {
-        const basePrices = { tortas: 180, minicakes: 70, cupcakes: 90, cookies: 95, boxes: 160, postres: 85 };
-        const basePrice = basePrices[productType] ?? 180;
+        const basePrice = selectedCategory?.quoteBasePrice ?? 0;
         let multiplier = 1;
         if (servings.includes('25 a 35'))
             multiplier = 1.4;
@@ -80,20 +83,51 @@ export const CotizadorWizard = ({ sectionRef, initialProduct = 'tortas', initial
         return { min: minEstimate, max: maxEstimate };
     };
     const estimate = calculateEstimate();
-    const handleFinish = (e) => {
+    const finalEstimate = submittedEstimate ?? estimate;
+    const handleFinish = async (e) => {
         e.preventDefault();
         if (!eventDate)
             return;
-        const validation = checkDateAvailability(eventDate, today, reservedSpots);
+        if (!captchaToken) {
+            setSubmitError('Completa la verificación anti-spam antes de enviar la solicitud.');
+            return;
+        }
+        const validation = checkDateAvailability(eventDate, today, availabilityByDate);
         if (!validation.isAvailable) return;
-        if (onQuoteSubmit && !onQuoteSubmit(eventDate)) return;
-        confetti({
-            particleCount: 80,
-            spread: 70,
-            origin: { y: 0.6 },
-            colors: ['#C44E72', '#F7D5D9', '#F5C49D', '#FFF8F2'],
-        });
-        setOrderSent(true);
+        setIsSubmitting(true);
+        setSubmitError('');
+        try {
+            const result = await onQuoteSubmit({
+                productType,
+                productId: selectedProductId,
+                occasion,
+                servings,
+                flavorBaseId: flavorBase,
+                flavorFillingId: flavorFillings.some((filling) => filling.id === flavorFilling) ? flavorFilling : '',
+                flavorFilling: flavorFillingName,
+                styleTheme,
+                colorPalette,
+                eventDate,
+                cakeMessage,
+                clientName,
+                clientPhone,
+                extraNotes
+            }, captchaToken);
+            setSubmittedEstimate({ min: result.estimateMin, max: result.estimateMax });
+            confetti({
+                particleCount: 80,
+                spread: 70,
+                origin: { y: 0.6 },
+                colors: ['#C44E72', '#F7D5D9', '#F5C49D', '#FFF8F2'],
+            });
+            setOrderSent(true);
+        } catch (error) {
+            setSubmitError(error.message || 'No se pudo registrar la solicitud. Intenta de nuevo.');
+        } finally {
+            setIsSubmitting(false);
+            setCaptchaToken('');
+            setCaptchaResetSignal((current) => current + 1);
+        }
     };
     const generateWhatsAppMessage = () => {
         return encodeURIComponent(`¡Hola Sofi de Dulce Idea! 🌸🧁\n\n` +
@@ -110,7 +144,7 @@ export const CotizadorWizard = ({ sectionRef, initialProduct = 'tortas', initial
             `👤 *Cliente:* ${clientName || 'Cliente interesado'}\n` +
             (clientPhone ? `📱 *Teléfono:* ${clientPhone}\n` : '') +
             (extraNotes ? `📝 *Notas / Referencia:* ${extraNotes}\n\n` : '\n') +
-            `💰 *Presupuesto estimado de la web:* ${estimate.min} a ${estimate.max} Bs.\n\n` +
+            `💰 *Presupuesto estimado:* ${finalEstimate.min} a ${finalEstimate.max} Bs.\n\n` +
             `¿Tienen disponibilidad en agenda para esta fecha? ¡Muchas gracias!`);
     };
     const handleCopySummary = () => {
@@ -202,7 +236,7 @@ export const CotizadorWizard = ({ sectionRef, initialProduct = 'tortas', initial
             <div className="hidden sm:flex items-center gap-1.5 bg-[#FBE8EC] px-3.5 py-1.5 rounded-full border border-[#F7D5D9]">
               <span className="text-[11px] font-bold text-[#8A645A]">Estimado:</span>
               <span className="text-xs font-bold text-[#C44E72]">
-                {estimate.min} - {estimate.max} Bs.
+                {finalEstimate.min} - {finalEstimate.max} Bs.
               </span>
             </div>
           </div>
@@ -226,7 +260,7 @@ export const CotizadorWizard = ({ sectionRef, initialProduct = 'tortas', initial
                       {productOptions.map((opt) => (<button key={opt.id} type="button" aria-pressed={productType === opt.id} onClick={() => {
                           setProductType(opt.id);
                           setSelectedProductId('');
-                          if (!FLAVOR_BASES.some((flavor) => flavor.id === flavorBase)) setFlavorBase(FLAVOR_BASES[0].id);
+                          if (!featuredBases.some((flavor) => flavor.id === flavorBase)) setFlavorBase(featuredBases[0]?.id ?? '');
                       }} className={`p-4 rounded-2xl border text-left transition-all ${productType === opt.id
                         ? 'bg-[#FBE8EC] border-[#C44E72] shadow-sm'
                         : 'bg-[#FFF8F2] hover:bg-white border-[#F2E6DA]'}`}>
@@ -299,7 +333,7 @@ export const CotizadorWizard = ({ sectionRef, initialProduct = 'tortas', initial
                         </label>
                         <select id="quote-flavor-filling" value={flavorFilling} onChange={(e) => setFlavorFilling(e.target.value)} className="w-full bg-[#FFF8F2] border border-[#F7D5D9] rounded-2xl p-3 text-xs sm:text-sm text-[#432818] focus:outline-none focus:ring-2 focus:ring-[#C44E72]/40">
                           {customFillingId && <option value={customFillingId}>{initialFilling}</option>}
-                          {FLAVOR_FILLINGS.map((filling) => <option key={filling.id} value={filling.id}>{filling.name}</option>)}
+                          {flavorFillings.map((filling) => <option key={filling.id} value={filling.id}>{filling.name}</option>)}
                         </select>
                       </div>
                     </div>
@@ -430,7 +464,7 @@ export const CotizadorWizard = ({ sectionRef, initialProduct = 'tortas', initial
                             </button>);
                 })}
                       </div>
-                      <p className="text-[10px] text-[#8A645A] mt-2">* Cupos demostrativos. Al generar una cotización con cupos asignados se descuenta uno solo en este navegador; “A confirmar” no descuenta y debe validarse con el taller.</p>
+                      <p className="text-[10px] text-[#8A645A] mt-2">Los cupos publicados se actualizan desde el taller. Solicitar una cotización no los descuenta; solo la confirmación del pedido reserva capacidad.</p>
                     </div>
 
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -493,7 +527,9 @@ export const CotizadorWizard = ({ sectionRef, initialProduct = 'tortas', initial
                       <textarea id="quote-extra-notes" rows={3} placeholder="Cuéntanos cualquier detalle especial, alergias o referencias de fotos de nuestra galería/Pinterest..." value={extraNotes} onChange={(e) => setExtraNotes(e.target.value)} className="w-full bg-[#FFF8F2] border border-[#F7D5D9] rounded-2xl p-3 text-xs sm:text-sm text-[#432818] focus:outline-none focus:ring-2 focus:ring-[#C44E72]/40"/>
                     </div>
 
-                    {reservationError && (<p role="alert" className="text-xs font-semibold text-rose-700 bg-rose-50 border border-rose-200 rounded-xl p-3">{reservationError}</p>)}
+                    <TurnstileChallenge onToken={setCaptchaToken} resetSignal={captchaResetSignal}/>
+
+                    {submitError && (<p role="alert" className="text-xs font-semibold text-rose-700 bg-rose-50 border border-rose-200 rounded-xl p-3">{submitError}</p>)}
 
                     {/* Resumen Card Before Finish */}
                     <div className="bg-[#FFF8F2] p-5 rounded-2xl border border-[#F2E6DA] flex flex-col sm:flex-row items-center justify-between gap-4">
@@ -509,7 +545,7 @@ export const CotizadorWizard = ({ sectionRef, initialProduct = 'tortas', initial
                       <div className="text-right">
                         <p className="text-[11px] text-[#8A645A]">Rango estimado:</p>
                         <p className="font-fraunces text-xl font-bold text-[#C44E72]">
-                          {estimate.min} a {estimate.max} Bs.
+                          {finalEstimate.min} a {finalEstimate.max} Bs.
                         </p>
                       </div>
                     </div>
@@ -521,11 +557,11 @@ export const CotizadorWizard = ({ sectionRef, initialProduct = 'tortas', initial
                       </button>
 
                       <div className="flex flex-col items-end">
-                        <button type="submit" id="submit-quote-btn" disabled={!dateCheck.isAvailable || !eventDate || !clientName} className={`inline-flex items-center gap-2 px-9 py-4 rounded-full font-bold text-base shadow-lg transition-all ${!dateCheck.isAvailable || !eventDate || !clientName
+                        <button type="submit" id="submit-quote-btn" disabled={!dateCheck.isAvailable || !eventDate || !clientName || !captchaToken || isSubmitting} className={`inline-flex items-center gap-2 px-9 py-4 rounded-full font-bold text-base shadow-lg transition-all ${!dateCheck.isAvailable || !eventDate || !clientName || !captchaToken || isSubmitting
                     ? 'bg-[#F2E6DA] text-[#8A645A] cursor-not-allowed opacity-75 shadow-none'
                     : 'bg-[#C44E72] hover:bg-[#AB3A5D] text-white hover:shadow-xl transform hover:-translate-y-0.5 cursor-pointer'}`}>
                           <Sparkles className="w-5 h-5 text-[#F5C49D]"/>
-                          <span>Quiero cotizar mi pedido</span>
+                          <span>{isSubmitting ? 'Registrando solicitud...' : 'Quiero cotizar mi pedido'}</span>
                         </button>
                         {!dateCheck.isAvailable && eventDate && (<p className="text-[11px] font-bold text-rose-600 mt-2">
                             ⚠️ {dateCheck.message}
@@ -603,7 +639,7 @@ export const CotizadorWizard = ({ sectionRef, initialProduct = 'tortas', initial
                   </div>)}
                   <div className="flex justify-between items-center pt-1">
                     <span className="text-xs font-bold text-[#8A645A]">Presupuesto preliminar:</span>
-                    <span className="font-fraunces text-lg font-bold text-[#C44E72]">{estimate.min} a {estimate.max} Bs.</span>
+                    <span className="font-fraunces text-lg font-bold text-[#C44E72]">{finalEstimate.min} a {finalEstimate.max} Bs.</span>
                   </div>
                 </div>
 

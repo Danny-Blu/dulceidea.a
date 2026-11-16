@@ -1,10 +1,11 @@
 import { useState } from 'react';
-import { FLAVOR_BASES, FLAVOR_FILLINGS, RECOMMENDED_COMBOS } from '../data/mockData';
+import { RECOMMENDED_COMBOS } from '../data/mockData';
 import { Sparkles, Check, Heart, ArrowRight } from 'lucide-react';
 import { CherryDoodle, WhiskDoodle } from './Doodles';
-export const FlavorsSection = ({ onPreselectFlavors }) => {
-    const [selectedBase, setSelectedBase] = useState(FLAVOR_BASES[0]);
-    const [selectedFilling, setSelectedFilling] = useState(FLAVOR_FILLINGS[0]);
+export const FlavorsSection = ({ flavorBases = [], flavorFillings = [], onPreselectFlavors }) => {
+    const [selectedBase, setSelectedBase] = useState(flavorBases[0] ?? null);
+    const [selectedFilling, setSelectedFilling] = useState(flavorFillings[0] ?? null);
+    const availableCombos = RECOMMENDED_COMBOS.filter((combo) => flavorBases.some((base) => base.id === combo.baseId));
     const handleApplyCombo = (baseName, fillingName) => {
         if (onPreselectFlavors) {
             onPreselectFlavors(baseName, fillingName);
@@ -49,7 +50,7 @@ export const FlavorsSection = ({ onPreselectFlavors }) => {
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            {RECOMMENDED_COMBOS.map((combo) => (<div key={combo.name} className="bg-white rounded-3xl p-7 border border-[#F7D5D9] shadow-sm hover:shadow-md transition-all flex flex-col justify-between">
+            {availableCombos.map((combo) => (<div key={combo.name} className="bg-white rounded-3xl p-7 border border-[#F7D5D9] shadow-sm hover:shadow-md transition-all flex flex-col justify-between">
                 <div>
                   <div className="flex items-center justify-between mb-4">
                     <span className={`badge-artesanal ${combo.badge === 'Favorita de la casa'
@@ -126,8 +127,8 @@ export const FlavorsSection = ({ onPreselectFlavors }) => {
               </div>
 
               <div className="space-y-2.5">
-                {FLAVOR_BASES.map((base) => {
-            const isSelected = selectedBase.id === base.id;
+                {flavorBases.map((base) => {
+            const isSelected = selectedBase?.id === base.id;
             return (<button key={base.id} type="button" onClick={() => setSelectedBase(base)} className={`w-full text-left p-3.5 rounded-2xl border transition-all duration-200 flex items-start justify-between ${isSelected
                     ? 'bg-[#FBE8EC] border-[#C44E72] shadow-xs'
                     : 'bg-[#FFF8F2] hover:bg-white border-[#F2E6DA]'}`}>
@@ -162,8 +163,8 @@ export const FlavorsSection = ({ onPreselectFlavors }) => {
               </div>
 
               <div className="space-y-2.5">
-                {FLAVOR_FILLINGS.map((filling) => {
-            const isSelected = selectedFilling.id === filling.id;
+                {flavorFillings.map((filling) => {
+            const isSelected = selectedFilling?.id === filling.id;
             return (<button key={filling.id} type="button" onClick={() => setSelectedFilling(filling)} className={`w-full text-left p-3 rounded-2xl border transition-all duration-200 flex items-start justify-between ${isSelected
                     ? 'bg-[#FBE8EC] border-[#C44E72] shadow-xs'
                     : 'bg-[#FFF8F2] hover:bg-white border-[#F2E6DA]'}`}>
@@ -208,15 +209,15 @@ export const FlavorsSection = ({ onPreselectFlavors }) => {
                     ¡Maridaje irresistible!
                   </span>
                   <h5 className="font-fraunces text-xl font-bold text-[#432818] mt-1">
-                    {selectedBase.name} + {selectedFilling.name}
+                    {selectedBase?.name ?? 'Elige un bizcocho'} + {selectedFilling?.name ?? 'elige un relleno'}
                   </h5>
                 </div>
 
                 <div className="bg-white/90 p-4 rounded-2xl border border-[#F2E6DA] text-xs text-[#432818] space-y-2 mb-6">
                   <p>
                     <strong className="text-[#8A645A]">Sensación al paladar:</strong> La
-                    humedad esponjosa del bizcocho de {selectedBase.name.toLowerCase()} se
-                    complementa armónicamente con la textura sedosa de {selectedFilling.name.toLowerCase()}.
+                    humedad esponjosa del bizcocho de {selectedBase?.name.toLowerCase() ?? 'tu elección'} se
+                    complementa armónicamente con la textura sedosa de {selectedFilling?.name.toLowerCase() ?? 'tu relleno'}.
                   </p>
                   <p>
                     <strong className="text-[#8A645A]">Cobertura sugerida:</strong> Buttercream
@@ -224,7 +225,9 @@ export const FlavorsSection = ({ onPreselectFlavors }) => {
                   </p>
                 </div>
 
-                <a href="#cotizador" onClick={() => handleApplyCombo(selectedBase.id, selectedFilling.name)} className="w-full inline-flex justify-center items-center gap-2 bg-[#C44E72] hover:bg-[#AB3A5D] text-white py-3.5 px-4 rounded-full font-bold text-xs shadow-md hover:shadow-lg transition-all">
+                <a href="#cotizador" onClick={() => {
+                  if (selectedBase && selectedFilling) handleApplyCombo(selectedBase.id, selectedFilling.id);
+                }} className="w-full inline-flex justify-center items-center gap-2 bg-[#C44E72] hover:bg-[#AB3A5D] text-white py-3.5 px-4 rounded-full font-bold text-xs shadow-md hover:shadow-lg transition-all">
                   <Sparkles className="w-4 h-4 text-[#F5C49D]"/>
                   <span>Quiero esta combinación en mi torta</span>
                 </a>

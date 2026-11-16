@@ -1,19 +1,24 @@
 import { useState } from 'react';
-import { PRODUCTS_MENU_DATA } from '../data/mockData';
 import { Sparkles, Clock, Users, Search } from 'lucide-react';
 import { StrawberryDoodle } from './Doodles';
-export const MenuSection = ({ sectionRef, selectedCategory, onCategoryChange, onSelectProductForQuote, }) => {
+export const MenuSection = ({ sectionRef, categories = [], products = [], selectedCategory, onCategoryChange, onSelectProductForQuote, }) => {
     const [searchQuery, setSearchQuery] = useState('');
+    const categoryLabels = {
+        tortas: 'Tortas',
+        minicakes: 'Mini Cakes',
+        cupcakes: 'Cupcakes',
+        cookies: 'Cookies',
+        boxes: 'Boxes',
+        postres: 'Postres'
+    };
     const filterTabs = [
         { id: 'todos', label: 'Todos' },
-        { id: 'tortas', label: 'Tortas' },
-        { id: 'minicakes', label: 'Mini Cakes' },
-        { id: 'cupcakes', label: 'Cupcakes' },
-        { id: 'cookies', label: 'Cookies' },
-        { id: 'boxes', label: 'Boxes' },
-        { id: 'postres', label: 'Postres' },
+        ...categories.map((category) => ({
+            id: category.id,
+            label: categoryLabels[category.id] ?? category.title
+        }))
     ];
-    const filteredProducts = PRODUCTS_MENU_DATA.filter((item) => {
+    const filteredProducts = products.filter((item) => {
         const matchesCategory = selectedCategory === 'todos' || item.category === selectedCategory;
         const matchesSearch = searchQuery === '' ||
             item.name.toLowerCase().includes(searchQuery.toLowerCase()) ||

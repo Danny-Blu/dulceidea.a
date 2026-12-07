@@ -6,13 +6,30 @@
   --font-handwriting: "Caveat", cursive;
   --color-crema: #FFF8F2;
   --color-rosa-chantilly: #F7D5D9;
-  --color-frambuesa: #C44E72;
+  --color-frambuesa: #AB3A5D;
   --color-frambuesa-dark: #a63d5d;
   --color-chocolate: #432818;
   --color-durazno: #F5C49D;
   --color-latte: #F2E6DA;
   --color-petalo: #FBE8EC;
   --color-cafe-claro: #8A645A;
+}
+
+.text-\[\#C44E72\] {
+  color: #AB3A5D;
+}
+
+.bg-\[\#C44E72\] {
+  background-color: #AB3A5D;
+}
+
+.hover\:text-\[\#C44E72\]:hover,
+.group:hover .group-hover\:text-\[\#C44E72\] {
+  color: #AB3A5D;
+}
+
+.hover\:bg-\[\#C44E72\]:hover {
+  background-color: #AB3A5D;
 }
 
 .font-fraunces, .font-serif {
@@ -41,9 +58,14 @@ button:focus-visible,
 a:focus-visible,
 input:focus-visible,
 select:focus-visible,
-textarea:focus-visible {
-  outline: 3px solid #C44E72 !important;
+textarea:focus-visible,
+[tabindex]:not([tabindex="-1"]):focus-visible {
+  outline: 3px solid #AB3A5D !important;
   outline-offset: 3px;
+}
+
+.bg-\[\#432818\] :is(button, a, input, select, textarea, [tabindex]:not([tabindex="-1"])):focus-visible {
+  outline-color: #F5C49D !important;
 }
 
 h1, h2, h3, h4, .font-heading {
@@ -84,4 +106,14 @@ h1, h2, h3, h4, .font-heading {
 
 .animate-fadeIn {
   animation: fadeIn 0.3s ease-out forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    scroll-behavior: auto !important;
+    transition: none !important;
+  }
 }

@@ -63,7 +63,7 @@ export const Navbar = ({ activePage, onNavigate, onOpenOrderModal }) => {
             return (<button key={page.id} type="button" id={`nav-tab-${page.id}`} onClick={() => handlePageClick(page.id)} className={`flex items-center gap-1.5 px-4 py-2 rounded-full text-xs sm:text-sm font-bold transition-all duration-200 cursor-pointer ${isActive
                     ? 'bg-[#C44E72] text-white shadow-md'
                     : 'text-[#8A645A] hover:text-[#C44E72] hover:bg-[#FBE8EC]/60'}`}>
-                  <span className={isActive ? 'text-[#F5C49D]' : 'text-[#C44E72]'}>
+                  <span className={isActive ? 'text-white' : 'text-[#C44E72]'}>
                     {page.icon}
                   </span>
                   <span>{page.label}</span>
@@ -106,7 +106,7 @@ export const Navbar = ({ activePage, onNavigate, onOpenOrderModal }) => {
                         ? 'bg-[#C44E72] text-white shadow-md'
                         : 'text-[#8A645A] hover:bg-[#FBE8EC] hover:text-[#C44E72]'}`}>
                   <div className="flex items-center gap-2.5">
-                    <span className={isActive ? 'text-[#F5C49D]' : 'text-[#C44E72]'}>
+                    <span className={isActive ? 'text-white' : 'text-[#C44E72]'}>
                       {page.icon}
                     </span>
                     <span>{page.label}</span>

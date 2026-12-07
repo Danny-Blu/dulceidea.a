@@ -15,7 +15,7 @@ export const FloatingWhatsApp = ({ onNavigate }) => {
               </div>
               <div>
                 <p className="font-fraunces text-sm font-bold text-[#432818]">Dulce Idea</p>
-                <p className="text-[10px] text-emerald-600 font-semibold">Taller en línea</p>
+                <p className="text-[10px] text-emerald-700 font-semibold">Taller en línea</p>
               </div>
             </div>
             <button type="button" onClick={() => setIsOpen(false)} className="text-[#8A645A] hover:text-[#432818] p-1">

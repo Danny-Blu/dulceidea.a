@@ -22,7 +22,7 @@ export const AvailabilitySection = ({ selectedDate = '', visibleMonth, availabil
     };
     const getDayStatusClasses = (status, isSelected) => {
         if (status === 'busy') {
-            return 'bg-rose-50 text-rose-400 border-rose-200 cursor-not-allowed opacity-60 line-through';
+            return 'bg-rose-50 text-rose-700 border-rose-200 cursor-not-allowed line-through';
         }
         if (status === 'few') {
             return `bg-amber-50 text-amber-800 border-amber-200 hover:bg-amber-100 cursor-pointer ${isSelected ? 'ring-2 ring-[#C44E72] shadow-md scale-105 bg-amber-100 font-extrabold' : ''}`;
@@ -151,20 +151,19 @@ export const AvailabilitySection = ({ selectedDate = '', visibleMonth, availabil
             const isSelected = selectedDate === item.dateStr;
             const isUnavailable = item.isPast || item.status === 'busy';
             const statusClasses = item.status === 'busy'
-                ? 'bg-rose-50 text-rose-400 border-rose-200 cursor-not-allowed opacity-60 line-through'
+                ? 'bg-rose-50 text-rose-700 border-rose-200 cursor-not-allowed line-through'
                 : item.status === 'past'
-                    ? 'bg-[#FFF8F2] text-[#8A645A] border-[#F2E6DA] cursor-not-allowed opacity-60'
+                    ? 'bg-[#FFF8F2] text-[#8A645A] border-[#F2E6DA] cursor-not-allowed'
                     : item.status === 'few'
                         ? getDayStatusClasses('few', isSelected)
                         : item.status === 'available'
                             ? getDayStatusClasses('available', isSelected)
                             : `bg-[#FFF8F2] text-[#8A645A] border-[#F2E6DA] hover:bg-[#FBE8EC] cursor-pointer ${isSelected ? 'ring-2 ring-[#C44E72] shadow-md scale-105 font-extrabold' : ''}`;
-            const pastClass = item.isPast && item.status !== 'busy' ? 'opacity-50' : '';
-            return (<button key={item.dateStr} type="button" id={`calendar-day-${item.dateStr}`} disabled={isUnavailable} aria-pressed={isSelected} aria-label={`${item.day} de ${monthLabel}: ${item.badgeText}`} title={item.badgeText} onClick={() => handleSelectDay(item)} style={item.isPast ? { cursor: 'not-allowed' } : undefined} className={`p-2 sm:p-3 rounded-2xl border text-xs font-bold transition-all relative ${statusClasses} ${pastClass}`}>
+            return (<button key={item.dateStr} type="button" id={`calendar-day-${item.dateStr}`} disabled={isUnavailable} aria-pressed={isSelected} aria-label={`${item.day} de ${monthLabel}: ${item.badgeText}`} title={item.badgeText} onClick={() => handleSelectDay(item)} style={item.isPast ? { cursor: 'not-allowed' } : undefined} className={`p-2 sm:p-3 rounded-2xl border text-xs font-bold transition-all relative ${statusClasses}`}>
                   <span>{item.day}</span>
                   {item.status === 'few' && (<span className="block text-[9px] text-amber-700 font-normal">{item.spotsRemaining} {item.spotsRemaining === 1 ? 'cupo' : 'cupos'}</span>)}
                   {item.status === 'available' && (<span className="block text-[9px] text-emerald-700 font-normal">{item.spotsRemaining} cupos</span>)}
-                  {item.status === 'busy' && (<span className="block text-[9px] text-rose-500 font-semibold no-underline">Lleno</span>)}
+                  {item.status === 'busy' && (<span className="block text-[9px] text-rose-700 font-semibold no-underline">Lleno</span>)}
                   {item.status === 'unconfirmed' && (<span className="block text-[9px] font-normal">A confirmar</span>)}
                 </button>);
         })}

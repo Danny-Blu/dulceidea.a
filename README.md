@@ -20,10 +20,18 @@ Vite sirve el entorno local en `localhost` para que Turnstile reciba el hostname
 
 ```powershell
 npm run lint
+npm test
 npm run build
 ```
 
 No uses claves `secret` ni `service_role` en el navegador, variables `VITE_*` o Git. `.env.local` está excluido por `.gitignore`; `.env.example` solo contiene marcadores.
+
+## Demo en 4 pasos
+
+1. **Explora el menú y las categorías.** En Inicio y en Menú & Sabores se muestran las categorías, productos y sabores activos cargados desde Supabase. Si todavía no hay disponibilidad publicada para una fecha, aparece como “A confirmar”.
+2. **Arma una cotización.** En Cotizar & Disponibilidad, completa los cuatro pasos del `CotizadorWizard`: producto y ocasión; porciones y sabores; estilo y colores; fecha y datos de contacto. Las fechas pasadas y completas no se pueden elegir. Completa Turnstile para habilitar el envío.
+3. **Envía la solicitud.** Al enviar, la app llama a la Edge Function `submit-quote`, que valida Turnstile y registra la solicitud. La app muestra el resumen y el rango estimado devuelto por el servidor, con acciones para abrir WhatsApp con el mensaje preparado o copiarlo.
+4. **Revisa el resultado.** La solicitud se registra en `quote_requests` con estado `pending`; no reserva un cupo hasta que el personal la confirme desde Administración. El usuario ve la confirmación del registro y puede enviar el resumen por WhatsApp; el personal autorizado puede revisar y gestionar la solicitud en el panel.
 
 ## Supabase: estado y alcance
 
@@ -41,7 +49,7 @@ El workflow [`.github/workflows/deploy-pages.yml`](.github/workflows/deploy-page
 
 La clave privada de Turnstile y la clave `service_role` deben existir solo como secretos de Supabase Edge Functions; nunca como variables Actions `VITE_*` ni en el repositorio.
 
-La ruta base de Vite es `/dulceidea.a/`; debe coincidir con el nombre del repositorio de GitHub Pages.
+La ruta base de Vite es `/dulceidea.a/` en `vite.config.js`; debe coincidir con el nombre del repositorio de GitHub Pages.
 
 ## Stack
 

@@ -36,7 +36,7 @@ export const CtaFinalSection = ({ onNavigate }) => {
               <span className="font-hand text-2xl sm:text-3xl text-[#F5C49D] font-bold rotate-[-2deg]">
                 Tu fecha ideal te está esperando
               </span>
-              <Heart className="w-5 h-5 text-[#F5C49D] fill-[#F5C49D]"/>
+              <Heart aria-hidden="true" className="w-5 h-5 text-[#F5C49D] fill-[#F5C49D]"/>
             </div>
 
             {/* Huge Fraunces Headline */}
@@ -57,13 +57,13 @@ export const CtaFinalSection = ({ onNavigate }) => {
             if (onNavigate)
                 onNavigate('cotizar-disponibilidad');
         }} className="w-full sm:w-auto inline-flex items-center justify-center gap-2.5 bg-[#F5C49D] hover:bg-white text-[#432818] px-9 py-4 rounded-full font-bold text-base shadow-xl hover:scale-105 transition-all duration-300 transform active:translate-y-0 cursor-pointer">
-                <Sparkles className="w-5 h-5 text-[#C44E72]"/>
+                <Sparkles aria-hidden="true" className="w-5 h-5 text-[#C44E72]"/>
                 <span>Hacer mi pedido ahora</span>
               </button>
 
               <button type="button" id="cta-final-inspiration-btn" onClick={() => onNavigate ? onNavigate('inspiracion') : undefined} className="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-transparent hover:bg-white/10 text-white border-2 border-[#F7D5D9]/40 px-8 py-4 rounded-full font-bold text-base transition-all duration-300 cursor-pointer">
                 <span>Ver inspiración en galería</span>
-                <ArrowRight className="w-4 h-4 text-[#F5C49D]"/>
+                <ArrowRight aria-hidden="true" className="w-4 h-4 text-[#F5C49D]"/>
               </button>
             </div>
 

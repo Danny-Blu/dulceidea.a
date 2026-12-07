@@ -48,10 +48,10 @@ export const ProcessSection = ({ onNavigate }) => {
               <div>
                 {/* Step Top Bar with Number & Icon */}
                 <div className="flex items-center justify-between mb-5">
-                  <span className="font-fraunces text-2xl font-bold text-[#F5C49D] group-hover:text-[#C44E72] transition-colors">
+                  <span className="font-fraunces text-2xl font-bold text-amber-800 group-hover:text-[#C44E72] transition-colors">
                     {step.number}
                   </span>
-                  <div className="w-12 h-12 rounded-2xl bg-[#FBE8EC] flex items-center justify-center border border-[#F7D5D9]/60 group-hover:bg-[#F7D5D9] transition-colors">
+                  <div aria-hidden="true" className="w-12 h-12 rounded-2xl bg-[#FBE8EC] flex items-center justify-center border border-[#F7D5D9]/60 group-hover:bg-[#F7D5D9] transition-colors">
                     {getIcon(step.iconName)}
                   </div>
                 </div>
@@ -79,9 +79,9 @@ export const ProcessSection = ({ onNavigate }) => {
             <span className="badge-artesanal bg-[#C44E72] text-white text-xs mb-2">
               Cotizador Inteligente
             </span>
-            <h4 className="font-fraunces text-2xl sm:text-3xl font-bold text-[#432818]">
+            <h3 className="font-fraunces text-2xl sm:text-3xl font-bold text-[#432818]">
               ¿Listo para armar tu cotización ahora mismo?
-            </h4>
+            </h3>
             <p className="text-xs sm:text-sm text-[#432818]/80 mt-1 max-w-xl">
               Completa nuestro formulario guiado en menos de 2 minutos. Te genera un resumen listo
               para enviar directamente por WhatsApp con todos los datos que necesitamos.
@@ -90,7 +90,7 @@ export const ProcessSection = ({ onNavigate }) => {
 
           <button type="button" onClick={() => onNavigate ? onNavigate('cotizar-disponibilidad') : undefined} className="shrink-0 inline-flex items-center gap-2 bg-[#C44E72] hover:bg-[#a63d5d] text-white px-8 py-4 rounded-full font-bold text-sm shadow-md hover:shadow-lg transition-all cursor-pointer">
             <span>Ir al formulario guiado</span>
-            <ArrowRight className="w-4 h-4 text-[#F5C49D]"/>
+            <ArrowRight aria-hidden="true" className="w-4 h-4 text-[#F5C49D]"/>
           </button>
         </div>
 

@@ -6,35 +6,35 @@ export const PageNavigationBanner = ({ currentPage, onNavigate, }) => {
             number: 1,
             title: 'Inicio & Historia',
             subtitle: 'Bienvenida, nosotros, testimonios y preguntas frecuentes',
-            icon: <Cake className="w-4 h-4 text-[#C44E72]"/>,
+            icon: <Cake aria-hidden="true" className="w-4 h-4 text-[#C44E72]"/>,
         },
         {
             id: 'menu-sabores',
             number: 2,
             title: 'Menú & Sabores',
             subtitle: 'Categorías de autor, productos destacados, bizcochos y rellenos',
-            icon: <BookOpen className="w-4 h-4 text-[#C44E72]"/>,
+            icon: <BookOpen aria-hidden="true" className="w-4 h-4 text-[#C44E72]"/>,
         },
         {
             id: 'inspiracion',
             number: 3,
             title: 'Galería de Inspiración',
             subtitle: 'Modelos reales, estilos de diseño y referencias para tu evento',
-            icon: <Image className="w-4 h-4 text-[#C44E72]"/>,
+            icon: <Image aria-hidden="true" className="w-4 h-4 text-[#C44E72]"/>,
         },
         {
             id: 'como-pedir',
             number: 4,
             title: 'Cómo Pedir',
             subtitle: 'Paso a paso, tiempos de entrega y recomendaciones de cuidado',
-            icon: <HelpCircle className="w-4 h-4 text-[#C44E72]"/>,
+            icon: <HelpCircle aria-hidden="true" className="w-4 h-4 text-[#C44E72]"/>,
         },
         {
             id: 'cotizar-disponibilidad',
             number: 5,
             title: 'Cotizar & Disponibilidad',
             subtitle: 'Consulta de disponibilidad y cotizador guiado para WhatsApp',
-            icon: <CalendarClock className="w-4 h-4 text-[#C44E72]"/>,
+            icon: <CalendarClock aria-hidden="true" className="w-4 h-4 text-[#C44E72]"/>,
         },
     ];
     const currentMeta = pages.find((p) => p.id === currentPage) || pages[0];
@@ -48,7 +48,7 @@ export const PageNavigationBanner = ({ currentPage, onNavigate, }) => {
         {/* Top breadcrumb bar */}
         <div className="flex flex-wrap items-center justify-between gap-4 mb-6">
           <button type="button" onClick={() => onNavigate('inicio')} className="inline-flex items-center gap-2 text-xs sm:text-sm font-bold text-[#8A645A] hover:text-[#C44E72] bg-white px-3.5 py-1.5 rounded-full border border-[#F2E6DA] shadow-xs transition-colors cursor-pointer">
-            <ArrowLeft className="w-4 h-4"/>
+            <ArrowLeft aria-hidden="true" className="w-4 h-4"/>
             <span>Volver a Inicio</span>
           </button>
 
@@ -57,7 +57,7 @@ export const PageNavigationBanner = ({ currentPage, onNavigate, }) => {
             <span className="font-hand text-base text-[#C44E72] font-bold">
               Página {currentMeta.number} de 5
             </span>
-            <span className="w-1.5 h-1.5 rounded-full bg-[#F5C49D]"/>
+            <span aria-hidden="true" className="w-1.5 h-1.5 rounded-full bg-[#F5C49D]"/>
             <span className="text-xs uppercase tracking-wider text-[#8A645A] font-bold">
               Pastelería Dulce Idea
             </span>
@@ -71,7 +71,7 @@ export const PageNavigationBanner = ({ currentPage, onNavigate, }) => {
               <span className="p-2 bg-white rounded-2xl border border-[#F7D5D9] shadow-xs">
                 {currentMeta.icon}
               </span>
-              <span className="font-hand text-xl text-[#F5C49D] font-bold">
+              <span className="font-hand text-xl text-amber-800 font-bold">
                 Sección exclusiva
               </span>
             </div>
@@ -84,17 +84,17 @@ export const PageNavigationBanner = ({ currentPage, onNavigate, }) => {
           </div>
 
           {/* Quick Page Navigator Tabs */}
-          <div className="flex flex-wrap items-center gap-2 pt-2">
+          <nav aria-label="Navegación de páginas" className="flex flex-wrap items-center gap-2 pt-2">
             {pages.map((p) => {
             const isActive = p.id === currentPage;
-            return (<button key={p.id} type="button" onClick={() => onNavigate(p.id)} className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer ${isActive
+            return (<button key={p.id} type="button" aria-current={isActive ? 'page' : undefined} onClick={() => onNavigate(p.id)} className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer ${isActive
                     ? 'bg-[#C44E72] text-white shadow-sm'
                     : 'bg-white text-[#8A645A] hover:bg-[#FBE8EC] hover:text-[#C44E72] border border-[#F2E6DA]'}`}>
                   <span>{p.number}.</span>
                   <span>{p.title.split(' ')[0]}</span>
                 </button>);
         })}
-          </div>
+          </nav>
         </div>
 
       </div>

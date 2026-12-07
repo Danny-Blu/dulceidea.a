@@ -256,7 +256,8 @@ export const CotizadorWizard = ({ sectionRef, categories = [], products = [], fe
                       </p>
                     </div>
 
-                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
+                    <fieldset className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
+                      <legend className="sr-only">Formato principal del pedido</legend>
                       {productOptions.map((opt) => (<button key={opt.id} type="button" aria-pressed={productType === opt.id} onClick={() => {
                           setProductType(opt.id);
                           setSelectedProductId('');
@@ -270,12 +271,12 @@ export const CotizadorWizard = ({ sectionRef, categories = [], products = [], fe
                           </p>
                           <p className="text-xs text-[#8A645A]">{opt.desc}</p>
                         </button>))}
-                    </div>
+                    </fieldset>
 
-                    <div>
-                      <label className="block font-fraunces text-base font-bold text-[#432818] mb-2">
+                    <fieldset>
+                      <legend className="block font-fraunces text-base font-bold text-[#432818] mb-2">
                         ¿Qué ocasión estás celebrando?
-                      </label>
+                      </legend>
                       <div className="flex flex-wrap gap-2">
                         {occasionOptions.map((occ) => (<button key={occ} type="button" aria-pressed={occasion === occ} onClick={() => setOccasion(occ)} className={`px-3.5 py-2 rounded-full text-xs font-semibold transition-all ${occasion === occ
                         ? 'bg-[#C44E72] text-white shadow-xs'
@@ -283,7 +284,7 @@ export const CotizadorWizard = ({ sectionRef, categories = [], products = [], fe
                             {occ}
                           </button>))}
                       </div>
-                    </div>
+                    </fieldset>
 
                     <div className="flex justify-end pt-4">
                       <button type="button" onClick={() => setStep(2)} className="inline-flex items-center gap-2 bg-[#C44E72] hover:bg-[#AB3A5D] text-white px-7 py-3.5 rounded-full font-bold text-sm shadow-md transition-all">
@@ -304,10 +305,10 @@ export const CotizadorWizard = ({ sectionRef, categories = [], products = [], fe
                       </p>
                     </div>
 
-                    <div>
-                      <label className="block font-fraunces text-base font-bold text-[#432818] mb-2">
+                    <fieldset>
+                      <legend className="block font-fraunces text-base font-bold text-[#432818] mb-2">
                         Cantidad de porciones deseadas:
-                      </label>
+                      </legend>
                       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
                         {servingOptions.map((srv) => (<button key={srv.value} type="button" aria-pressed={servings === srv.value} onClick={() => setServings(srv.value)} className={`p-3.5 rounded-2xl border text-left transition-all ${servings === srv.value
                         ? 'bg-[#FBE8EC] border-[#C44E72] font-bold text-[#C44E72]'
@@ -315,7 +316,7 @@ export const CotizadorWizard = ({ sectionRef, categories = [], products = [], fe
                             <p className="text-xs font-bold">{srv.label}</p>
                           </button>))}
                       </div>
-                    </div>
+                    </fieldset>
 
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
                       <div>
@@ -362,10 +363,10 @@ export const CotizadorWizard = ({ sectionRef, categories = [], products = [], fe
                       </p>
                     </div>
 
-                    <div>
-                      <label className="block font-fraunces text-base font-bold text-[#432818] mb-2">
+                    <fieldset>
+                      <legend className="block font-fraunces text-base font-bold text-[#432818] mb-2">
                         Estilo decorativo:
-                      </label>
+                      </legend>
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                         {styleOptions.map((st) => (<button key={st} type="button" aria-pressed={styleTheme === st} onClick={() => setStyleTheme(st)} className={`p-3.5 rounded-2xl border text-left transition-all ${styleTheme === st
                         ? 'bg-[#FBE8EC] border-[#C44E72] font-bold text-[#C44E72]'
@@ -373,12 +374,12 @@ export const CotizadorWizard = ({ sectionRef, categories = [], products = [], fe
                             <p className="text-xs">{st}</p>
                           </button>))}
                       </div>
-                    </div>
+                    </fieldset>
 
-                    <div>
-                      <label className="block font-fraunces text-base font-bold text-[#432818] mb-2">
+                    <fieldset>
+                      <legend className="block font-fraunces text-base font-bold text-[#432818] mb-2">
                         Paleta cromática deseada:
-                      </label>
+                      </legend>
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                         {paletteOptions.map((pal) => (<button key={pal} type="button" aria-pressed={colorPalette === pal} onClick={() => setColorPalette(pal)} className={`p-3.5 rounded-2xl border text-left transition-all ${colorPalette === pal
                         ? 'bg-[#FBE8EC] border-[#C44E72] font-bold text-[#C44E72]'
@@ -386,7 +387,7 @@ export const CotizadorWizard = ({ sectionRef, categories = [], products = [], fe
                             <p className="text-xs">{pal}</p>
                           </button>))}
                       </div>
-                    </div>
+                    </fieldset>
 
                     <div className="flex justify-between pt-4">
                       <button type="button" onClick={() => setStep(2)} className="inline-flex items-center gap-1.5 text-xs font-bold text-[#8A645A] hover:text-[#432818] px-4 py-2">
@@ -436,14 +437,14 @@ export const CotizadorWizard = ({ sectionRef, categories = [], products = [], fe
                         </button>
                       </div>
 
-                      <div className="grid grid-cols-6 sm:grid-cols-10 gap-1.5 max-h-36 overflow-y-auto pr-1">
+                      <div role="group" aria-label="Selección rápida de fecha" className="grid grid-cols-6 sm:grid-cols-10 gap-1.5 max-h-36 overflow-y-auto pr-1">
                         {calendarDays.map((slot) => {
                     const isDisabled = slot.isPast || slot.status === 'busy';
                     const isSelected = eventDate === slot.dateStr;
                     const statusClass = slot.status === 'busy'
-                        ? 'bg-rose-50 text-rose-300 border-rose-200 cursor-not-allowed opacity-50'
+                        ? 'bg-rose-50 text-rose-700 border-rose-200 cursor-not-allowed'
                         : slot.status === 'past'
-                            ? 'bg-[#FFF8F2] text-[#8A645A] border-[#F2E6DA] cursor-not-allowed opacity-50'
+                            ? 'bg-[#FFF8F2] text-[#8A645A] border-[#F2E6DA] cursor-not-allowed'
                         : isSelected
                             ? 'bg-[#C44E72] text-white border-[#C44E72] shadow-sm scale-105'
                             : slot.status === 'few'
@@ -451,12 +452,11 @@ export const CotizadorWizard = ({ sectionRef, categories = [], products = [], fe
                                 : slot.status === 'available'
                                     ? 'bg-emerald-50 text-emerald-800 border-emerald-200 hover:bg-emerald-100 cursor-pointer'
                                     : 'bg-[#FFF8F2] text-[#8A645A] border-[#F2E6DA] hover:bg-[#FBE8EC] cursor-pointer';
-                    const pastClass = slot.isPast && slot.status !== 'busy' ? 'opacity-50' : '';
-                    return (<button key={slot.dateStr} type="button" disabled={isDisabled} aria-pressed={isSelected} title={slot.badgeText} style={slot.isPast ? { cursor: 'not-allowed' } : undefined} onClick={() => {
+                    return (<button key={slot.dateStr} type="button" disabled={isDisabled} aria-pressed={isSelected} aria-label={`${slot.dateStr}: ${slot.badgeText}`} title={slot.badgeText} style={slot.isPast ? { cursor: 'not-allowed' } : undefined} onClick={() => {
                             if (!isDisabled) {
                                 onDateChange?.(slot.dateStr);
                             }
-                        }} className={`p-2 rounded-xl text-center border text-[11px] font-bold transition-all ${statusClass} ${pastClass}`}>
+                        }} className={`p-2 rounded-xl text-center border text-[11px] font-bold transition-all ${statusClass}`}>
                               <div>{slot.day}</div>
                               <div className="text-[8px] font-normal leading-tight">
                                 {slot.isPast ? 'Pasado' : slot.status === 'busy' ? 'Lleno' : slot.status === 'few' ? `${slot.spotsRemaining} cupos` : slot.status === 'unconfirmed' ? 'A confirmar' : `${slot.spotsRemaining} cupos*`}
@@ -563,7 +563,7 @@ export const CotizadorWizard = ({ sectionRef, categories = [], products = [], fe
                           <Sparkles className="w-5 h-5 text-[#F5C49D]"/>
                           <span>{isSubmitting ? 'Registrando solicitud...' : 'Quiero cotizar mi pedido'}</span>
                         </button>
-                        {!dateCheck.isAvailable && eventDate && (<p className="text-[11px] font-bold text-rose-600 mt-2">
+                        {!dateCheck.isAvailable && eventDate && (<p className="text-[11px] font-bold text-rose-700 mt-2">
                             ⚠️ {dateCheck.message}
                           </p>)}
                       </div>
